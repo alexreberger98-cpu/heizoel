@@ -27,12 +27,16 @@ Ich bin Programmier-Einsteiger und lerne gerade „Vibe Coding“.
    `heizoel-tracker-v1` im Format
    `{settings:{capacity, reserve}, readings:[{id, date:"JJJJ-MM-TT", liters, created}]}`.
    Wasser und Strom liegen getrennt davon unter `heizoel-zaehler-v1` im Format
-   `{water:{readings:[{id, date, value, created}]}, power:{readings:[…]}}`.
+   `{water:{readings:[{id, date, value, created}]}, power:{readings:[{id, date, ht, nt, feed, created}]}}`
+   (Strom: `ht` = 1.8.1 HT, `nt` = 1.8.2 NT, `feed` = 2.8.0 Einspeisung; der
+   Gesamtbezug wird als HT + NT berechnet. Ältere Strom-Ablesungen mit nur
+   `value` werden beim Start als `ht` übernommen).
    Schlüssel und Format nie ändern, ohne vorher zu fragen. Falls doch nötig,
    alte Daten beim Start automatisch übernehmen (Migration), nie verwerfen.
 2. **Export/Import:** Das CSV-Format (`Datum;Liter`, plus Zeilen `Tankgröße;…`
    und `Reserve;…`, danach optional `Zähler;Datum;Stand` und Zeilen
-   `Wasser;JJJJ-MM-TT;123,456` bzw. `Strom;…`) muss rückwärtskompatibel
+   `Wasser;JJJJ-MM-TT;123,456` bzw. `Strom;JJJJ-MM-TT;HT;NT;Einspeisung`;
+   ältere Strom-Zeilen mit nur einem Wert gelten als HT) muss rückwärtskompatibel
    bleiben. Ältere Exporte müssen sich immer importieren lassen.
 3. **Updates:** Bei jeder Änderung an einer Datei die Versionsnummer in `sw.js`
    (`const CACHE = "heizoel-v…"`) um eins erhöhen. Kommen Dateien hinzu oder
