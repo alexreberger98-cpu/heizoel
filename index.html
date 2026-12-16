@@ -518,13 +518,13 @@ function buildCsv(){
   state.readings.slice().sort((a,b) => a.date.localeCompare(b.date) || a.created - b.created)
     .forEach(r => rows.push(r.date + ";" + r.liters));
   rows.push("Tankgröße;" + state.settings.capacity, "Reserve;" + state.settings.reserve);
-  // Wasser und Strom als zusätzliche Zeilen: „Wasser;Datum;Stand“ bzw. „Strom;Datum;Gesamtbezug;NT;Einspeisung“
+  // Wasser und Strom als zusätzliche Zeilen: „Wasser;Datum;Stand“ bzw. „Strom;Datum;HT;NT;Einspeisung“
   const meterRows = [];
   for(const k of Object.keys(METERS)){
     meterState[k].readings.slice().sort((a,b) => a.date.localeCompare(b.date) || a.created - b.created)
       .forEach(r => meterRows.push([METERS[k].name, r.date, ...METERS[k].regs.map(g => has(r[g.key]) ? String(r[g.key]).replace(".", ",") : "")].join(";")));
   }
-  if(meterRows.length) rows.push("Zähler;Datum;Stand bzw. Gesamtbezug;NT (1.8.1);Einspeisung (2.8.0)", ...meterRows);
+  if(meterRows.length) rows.push("Zähler;Datum;Stand bzw. HT (1.8.1);NT (1.8.2);Einspeisung (2.8.0)", ...meterRows);
   return "\uFEFF" + rows.join("\r\n");
 }
 $("btnExport").addEventListener("click", async () => {
@@ -571,7 +571,7 @@ $("fileImport").addEventListener("change", async e => {
     const parts = line.split(/[;,\t]/);
     const key = parts[0].trim().toLowerCase();
     if(key === "datum" || key === "zähler") continue;
-    if(meterByName[key]){                       // Zeile „Wasser;Datum;Stand“ bzw. „Strom;Datum;Gesamtbezug;NT;Einspeisung“
+    if(meterByName[key]){                       // Zeile „Wasser;Datum;Stand“ bzw. „Strom;Datum;HT;NT;Einspeisung“
       const k = meterByName[key];
       const mp = line.split(line.includes(";") ? ";" : /[,\t]/);
       const date = parseDate(mp[1] || "");
@@ -611,20 +611,21 @@ $("fileImport").addEventListener("change", async e => {
 // Eigener Speicherplatz, damit die Heizöl-Daten unverändert bleiben.
 // Format: {water:{readings:[{id, date:"JJJJ-MM-TT", value, created}]},
 //          power:{readings:[{id, date, ht, nt, feed, created}]}}
-// Strom hat drei Zählwerke: Gesamtbezug (1.8.0, gespeichert als „ht“),
-// 1.8.1 NT und 2.8.0 Einspeisung. NT ist im Gesamtbezug schon enthalten.
+// Strom hat drei Zählwerke: 1.8.1 HT, 1.8.2 NT und 2.8.0 Einspeisung.
+// Der Gesamtbezug wird daraus berechnet (HT + NT).
 const METER_KEY = "heizoel-zaehler-v1";
 const METERS = {
   water: { name: "Wasser", unit: "m³", readDigits: 3, useDigits: 1,
     regs:  [{ key: "value", label: "Zählerstand", short: "Stand", example: "z. B. 123,456" }],
     views: [{ id: "value", label: "Verbrauch", regs: ["value"] }] },
   power: { name: "Strom", unit: "kWh", readDigits: 1, useDigits: 0,
-    regs:  [{ key: "ht",   label: "Gesamtbezug",            short: "Gesamt", example: "z. B. 12345" },
-            { key: "nt",   label: "1.8.1 NT (Niedertarif)", short: "NT",     example: "z. B. 4567" },
+    regs:  [{ key: "ht",   label: "1.8.1 HT (Hochtarif)",   short: "HT",     example: "z. B. 12345" },
+            { key: "nt",   label: "1.8.2 NT (Niedertarif)", short: "NT",     example: "z. B. 4567" },
             { key: "feed", label: "2.8.0 Einspeisung",      short: "Einsp.", example: "z. B. 890" }],
-    views: [{ id: "buy",  label: "Gesamtbezug", regs: ["ht"] },
+    views: [{ id: "buy",  label: "Gesamtbezug", regs: ["ht", "nt"] },
             { id: "feed", label: "Einspeisung", regs: ["feed"] },
-            { id: "nt",   label: "NT (1.8.1)",  regs: ["nt"] }] }
+            { id: "ht",   label: "HT (1.8.1)",  regs: ["ht"] },
+            { id: "nt",   label: "NT (1.8.2)",  regs: ["nt"] }] }
 };
 let meterState = { water: { readings: [] }, power: { readings: [] } };
 const meterYear = { water: null, power: null };   // im Diagramm gewähltes Jahr
@@ -832,7 +833,7 @@ function saveMeters(){
 }
 
 // Liest gespeicherte Daten ein. Ältere Strom-Ablesungen mit nur einem Wert
-// („value“, Version 1.3) werden als Gesamtbezug übernommen.
+// („value“, Version 1.3) werden als HT übernommen.
 function meterReading(k, r){
   const num = v => v === null || v === undefined || v === "" ? null : Number(v);
   const out = { id: String(r.id), date: String(r.date) };
