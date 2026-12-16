@@ -89,6 +89,22 @@ details{margin-top:20px}
 summary{cursor:pointer;color:var(--muted)}
 details .row{margin-top:14px}
 
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:4px;margin:12px 0 14px}
+.tabs button{background:transparent;color:var(--muted);font-weight:500;min-height:44px;padding:8px 6px}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.legend .b::before{width:12px;height:12px;border-radius:2px}
+.legend .p::before{background:repeating-linear-gradient(90deg,var(--cold) 0 5px,transparent 5px 9px)}
+.yearnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.yearnav h2{margin:0}
+.yearnav div{display:flex;align-items:center;gap:4px}
+.yearnav b{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+.yearnav button{background:transparent;color:var(--ink);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0}
+.yearnav button:disabled{opacity:.35;cursor:default}
+.backup{margin-top:20px}
+.backup .btns button{margin-top:4px}
+.hero.meter{grid-template-columns:1fr}
+.chart-wrap svg.fit{min-width:0}
+
 .version{margin:28px 0 0;text-align:center;font-size:.9rem;color:var(--muted)}
 
 @media (max-width:720px){
@@ -103,7 +119,7 @@ details .row{margin-top:14px}
   .hero{grid-template-columns:64px 1fr;gap:14px;padding:16px}
   .tank svg{width:64px}
   .facts{flex-direction:column;gap:2px}
-  #btnAdd{width:100%;min-height:48px}
+  #btnAdd,button.add{width:100%;min-height:48px}
   .chart-wrap svg{min-width:460px}
   table{font-size:.9rem}
   th,td{padding:8px 3px}
@@ -114,8 +130,15 @@ details .row{margin-top:14px}
 <body>
 <main>
   <h1>Heizöl-Stand</h1>
-  <p class="sub">Ablesungen eintragen, Restlaufzeit sehen. Die Prognose lernt aus deinem bisherigen Verbrauch.</p>
+  <nav class="tabs" role="tablist" aria-label="Bereich wählen">
+    <button role="tab" data-tab="oil" aria-selected="true">Heizöl</button>
+    <button role="tab" data-tab="water" aria-selected="false">Wasser</button>
+    <button role="tab" data-tab="power" aria-selected="false">Strom</button>
+  </nav>
   <div id="status" class="status"></div>
+
+  <div class="tab" id="tab-oil">
+  <p class="sub">Ablesungen eintragen, Restlaufzeit sehen. Die Prognose lernt aus deinem bisherigen Verbrauch.</p>
 
   <section class="hero" id="hero" aria-live="polite"></section>
 
@@ -156,14 +179,23 @@ details .row{margin-top:14px}
     <section class="panel">
       <h2>Bisherige Ablesungen</h2>
       <div class="list-wrap" id="list"></div>
-      <div class="btns">
-        <button class="secondary" id="btnExport">Exportieren (CSV)</button>
-        <button class="secondary" id="btnImport">Importieren</button>
-        <input type="file" id="fileImport" accept=".csv,text/csv,text/plain" hidden>
-      </div>
-      <div class="err" id="expMsg"></div>
     </section>
   </div>
+  </div>
+
+  <div class="tab" id="tab-water" hidden></div>
+  <div class="tab" id="tab-power" hidden></div>
+
+  <section class="panel backup">
+    <h2>Sicherung</h2>
+    <p class="hint" style="margin-top:-6px">Eine Datei mit allen Ablesungen: Heizöl, Wasser und Strom.</p>
+    <div class="btns">
+      <button class="secondary" id="btnExport">Exportieren (CSV)</button>
+      <button class="secondary" id="btnImport">Importieren</button>
+      <input type="file" id="fileImport" accept=".csv,text/csv,text/plain" hidden>
+    </div>
+    <div class="err" id="expMsg"></div>
+  </section>
 
   <footer class="version" id="version"></footer>
 </main>
@@ -171,8 +203,8 @@ details .row{margin-top:14px}
 <script>
 // ---------- Version ----------
 // Bei jeder Änderung hier die Versionsnummer erhöhen und das Datum anpassen (JJJJ-MM-TT).
-const APP_VERSION = "1.2";
-const APP_DATE = "2026-10-28";
+const APP_VERSION = "1.3";
+const APP_DATE = "2026-12-16";
 document.getElementById("version").textContent =
   "Version " + APP_VERSION + " · Stand " + APP_DATE.split("-").reverse().join(".");
 
@@ -481,11 +513,18 @@ function buildCsv(){
   state.readings.slice().sort((a,b) => a.date.localeCompare(b.date) || a.created - b.created)
     .forEach(r => rows.push(r.date + ";" + r.liters));
   rows.push("Tankgröße;" + state.settings.capacity, "Reserve;" + state.settings.reserve);
+  // Wasser und Strom als zusätzliche Zeilen: „Wasser;Datum;Zählerstand“
+  const meterRows = [];
+  for(const k of Object.keys(METERS)){
+    meterState[k].readings.slice().sort((a,b) => a.date.localeCompare(b.date) || a.created - b.created)
+      .forEach(r => meterRows.push(METERS[k].name + ";" + r.date + ";" + String(r.value).replace(".", ",")));
+  }
+  if(meterRows.length) rows.push("Zähler;Datum;Stand", ...meterRows);
   return "\uFEFF" + rows.join("\r\n");
 }
 $("btnExport").addEventListener("click", async () => {
   $("expMsg").textContent = "";
-  if(!state.readings.length){ $("expMsg").textContent = "Noch keine Ablesungen zum Exportieren."; return; }
+  if(!state.readings.length && !Object.keys(METERS).some(k => meterState[k].readings.length)){ $("expMsg").textContent = "Noch keine Ablesungen zum Exportieren."; return; }
   const name = "heizoel-ablesungen-" + todayStr() + ".csv";
   const file = new File([buildCsv()], name, { type: "text/csv" });
   try {
@@ -517,11 +556,28 @@ $("fileImport").addEventListener("change", async e => {
   const text = (await f.text()).replace(/^\uFEFF/, "");
   let added = 0, skipped = 0, bad = 0, settings = { ...state.settings };
   const known = new Set(state.readings.map(r => r.date + "|" + r.liters));
+  const meterKnown = {}, meterByName = {};
+  for(const k of Object.keys(METERS)){
+    meterKnown[k] = new Set(meterState[k].readings.map(r => r.date + "|" + r.value));
+    meterByName[METERS[k].name.toLowerCase()] = k;
+  }
   for(const line of text.split(/\r?\n/)){
     if(!line.trim()) continue;
     const parts = line.split(/[;,\t]/);
     const key = parts[0].trim().toLowerCase();
-    if(key === "datum") continue;
+    if(key === "datum" || key === "zähler") continue;
+    if(meterByName[key]){                       // Zeile „Wasser;Datum;Stand“ bzw. „Strom;…“
+      const k = meterByName[key];
+      const mp = line.split(line.includes(";") ? ";" : /[,\t]/);
+      const date = parseDate(mp[1] || ""), value = parseMeter(mp[2] ?? "");
+      if(!date || !Number.isFinite(value) || value < 0){ bad++; continue; }
+      const mk = date + "|" + value;
+      if(meterKnown[k].has(mk)){ skipped++; continue; }
+      meterKnown[k].add(mk);
+      meterState[k].readings.push({ id: newId(), date, value, created: Date.now() + added });
+      added++;
+      continue;
+    }
     if(key.startsWith("tankgr")){ const v = parseNumber(parts[1]); if(v > 0) settings.capacity = Math.round(v); continue; }
     if(key === "reserve"){ const v = parseNumber(parts[1]); if(v >= 0) settings.reserve = Math.round(v); continue; }
     const date = parseDate(parts[0] || ""), liters = parseNumber(parts[1] ?? "");
@@ -534,10 +590,238 @@ $("fileImport").addEventListener("change", async e => {
   }
   if(settings.reserve < settings.capacity) state.settings = settings;
   save();
+  saveMeters();
   let msg = `${added} Ablesung${added === 1 ? "" : "en"} importiert.`;
   if(skipped) msg += ` ${skipped} waren schon vorhanden.`;
   if(bad) msg += ` ${bad} Zeile${bad === 1 ? "" : "n"} nicht lesbar.`;
   $("expMsg").textContent = msg;
+});
+
+// ---------- Wasser und Strom: monatliche Zählerstände ----------
+// Eigener Speicherplatz, damit die Heizöl-Daten unverändert bleiben.
+// Format: {water:{readings:[{id, date:"JJJJ-MM-TT", value, created}]}, power:{…}}
+const METER_KEY = "heizoel-zaehler-v1";
+const METERS = {
+  water: { name: "Wasser", unit: "m³",  readDigits: 3, useDigits: 1, example: "z. B. 123,456" },
+  power: { name: "Strom",  unit: "kWh", readDigits: 1, useDigits: 0, example: "z. B. 12345" }
+};
+let meterState = { water: { readings: [] }, power: { readings: [] } };
+const meterYear = { water: null, power: null };   // im Diagramm gewähltes Jahr
+
+function parseMeter(txt){
+  let s = String(txt).trim().replace(/\s/g, "").replace(/(kwh|m³|m3)$/i, "");
+  if(s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");   // 12.345,6 → 12345.6
+  return s === "" ? NaN : Number(s);
+}
+const fmtNum = (v, digits) => v.toLocaleString("de-DE", { maximumFractionDigits: digits });
+const daysInMonth = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+
+// Verbrauch je Monat: Jeder Abschnitt zwischen zwei Ablesungen wird gleichmäßig
+// auf seine Tage verteilt. So zählt auch eine Ablesung am 3. statt am 1. richtig.
+function meterUsage(k){
+  const r = meterState[k].readings.map(x => ({ ...x, t: toTime(x.date) })).sort((a,b) => a.t - b.t || a.created - b.created);
+  const months = {};   // Schlüssel: Jahr*12 + Monat → { v: Verbrauch, days: erfasste Tage }
+  for(let i = 1; i < r.length; i++){
+    const a = r[i-1], b = r[i];
+    const days = (b.t - a.t) / DAY;
+    if(days <= 0 || b.value < a.value) continue;   // gleicher Tag oder Zählerwechsel → überspringen
+    const perDay = (b.value - a.value) / days;
+    for(let t = a.t; t < b.t; t += DAY){
+      const d = new Date(t), key = d.getUTCFullYear() * 12 + d.getUTCMonth();
+      const m = months[key] || (months[key] = { v: 0, days: 0 });
+      m.v += perDay; m.days++;
+    }
+  }
+  return { sorted: r, months };
+}
+
+function meterHTML(k){
+  const M = METERS[k];
+  return `<p class="sub">Einmal im Monat den ${M.name}zähler ablesen. Daraus ergibt sich der Verbrauch je Monat und im Jahr.</p>
+  <section class="hero meter" id="${k}-hero" aria-live="polite"></section>
+  <section class="panel chart-panel" id="${k}-chartPanel" hidden>
+    <div class="yearnav">
+      <h2>Verbrauch je Monat</h2>
+      <div><button id="${k}-prev" aria-label="Vorheriges Jahr">‹</button><b id="${k}-year"></b><button id="${k}-next" aria-label="Nächstes Jahr">›</button></div>
+    </div>
+    <div class="chart-wrap" id="${k}-chart"></div>
+    <div class="legend" id="${k}-legend"></div>
+    <p class="hint">Blasse Balken: Monat ist noch nicht vollständig durch Ablesungen abgedeckt.</p>
+  </section>
+  <div class="grid">
+    <section class="panel">
+      <h2>Neue Ablesung</h2>
+      <div class="row">
+        <div><label for="${k}-date">Datum</label><input type="date" id="${k}-date"></div>
+        <div><label for="${k}-value">Zählerstand in ${M.unit}</label><input type="text" id="${k}-value" inputmode="decimal" autocomplete="off" placeholder="${M.example}"></div>
+      </div>
+      <button id="${k}-add" class="add">Ablesung speichern</button>
+      <div class="err" id="${k}-err"></div>
+      <p class="hint">Tipp: Am besten immer um den Monatsanfang ablesen. Nachkommastellen mit Komma eingeben.</p>
+    </section>
+    <section class="panel">
+      <h2>Bisherige Ablesungen (${M.unit})</h2>
+      <div class="list-wrap" id="${k}-list"></div>
+    </section>
+  </div>`;
+}
+
+function renderMeter(k){
+  const M = METERS[k], u = meterUsage(k), r = u.sorted;
+  const today = toTime(todayStr());
+  const unit = " " + M.unit;
+  const keys = Object.keys(u.months).map(Number);
+  const hero = $(k + "-hero"), panel = $(k + "-chartPanel");
+
+  // Ablese-Erinnerung: einmal im Monat
+  let due = "";
+  if(r.length){
+    const last = r[r.length-1], d = new Date(last.t);
+    const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+    const since = Math.round((today - last.t) / DAY);
+    due = today >= next
+      ? `<div class="order urgent">Zeit für die monatliche Ablesung – die letzte ist ${since} Tage her.</div>`
+      : `<div class="order">Nächste Ablesung um den <b>${fmtDate(next)}</b>.</div>`;
+  }
+
+  if(!keys.length){
+    panel.hidden = true;
+    hero.innerHTML = `<div><p class="big-label">${r.length ? "Erste Ablesung gespeichert" : "Noch keine Ablesung"}</p>
+      <p class="big" style="font-size:1.6rem">${r.length ? "Nächsten Monat wieder ablesen." : "Trag den aktuellen Zählerstand ein."}</p>
+      <p class="hint">Ab zwei Ablesungen siehst du hier den Verbrauch je Monat und im Jahr.</p>${due}</div>`;
+  } else {
+    const minY = Math.floor(Math.min(...keys) / 12), maxY = Math.floor(Math.max(...keys) / 12);
+    let year = meterYear[k] ?? maxY;
+    year = Math.min(maxY, Math.max(minY, year));
+    meterYear[k] = year;
+    const cur = [], prev = [];
+    for(let m = 0; m < 12; m++){ cur.push(u.months[year*12 + m] || null); prev.push(u.months[(year-1)*12 + m] || null); }
+    const sum = arr => arr.reduce((s, x) => s + (x ? x.v : 0), 0);
+    const complete = cur.every((x, m) => x && x.days >= daysInMonth(year, m));
+    const prevAny = prev.some(Boolean);
+    const prevComplete = prev.every((x, m) => x && x.days >= daysInMonth(year - 1, m));
+    const last = r[r.length-1];
+
+    hero.innerHTML = `<div>
+      <p class="big-label">Verbrauch ${year}${complete ? "" : " (bisher erfasst)"}</p>
+      <p class="big">${fmtNum(sum(cur), M.useDigits)}${unit}</p>
+      <div class="facts">
+        ${prevAny ? `<span>Vorjahr ${year-1} <b>${fmtNum(sum(prev), M.useDigits)}${unit}</b>${prevComplete ? "" : " (unvollständig)"}</span>` : ""}
+        <span>Zuletzt abgelesen <b>${fmtNum(last.value, M.readDigits)}${unit}</b> am ${fmtDate(last.t)}</span>
+      </div>
+      ${due}</div>`;
+
+    // Balkendiagramm mit Vorjahreslinie
+    panel.hidden = false;
+    $(k + "-year").textContent = year;
+    $(k + "-prev").disabled = year <= minY;
+    $(k + "-next").disabled = year >= maxY;
+    const W = 360, H = 200, L = 30, R = 4, T = 18, B = 22;   // schmal, damit alle 12 Monate ohne Scrollen passen
+    const maxV = Math.max(...cur.concat(prev).filter(Boolean).map(x => x.v), 0.001) * 1.15;
+    const slot = (W - L - R) / 12, bw = slot * 0.62;
+    const y = v => T + (1 - v / maxV) * (H - T - B);
+    const cx = m => L + slot * m + slot / 2;
+    let out = "";
+    for(let i = 0; i <= 3; i++){
+      const v = maxV * i / 3;
+      out += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>
+        <text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="9" fill="var(--muted)">${fmtNum(v, v < 10 ? 1 : 0)}</text>`;
+    }
+    cur.forEach((x, m) => {
+      if(x){
+        const full = x.days >= daysInMonth(year, m);
+        out += `<rect x="${cx(m) - bw/2}" y="${y(x.v)}" width="${bw}" height="${y(0) - y(x.v)}" rx="3" fill="var(--oil)" opacity="${full ? 1 : 0.4}">
+            <title>${MONTHS[m]} ${year}: ${fmtNum(x.v, M.useDigits + 1)}${unit}${full ? "" : " (teilweise erfasst)"}</title></rect>
+          <text x="${cx(m)}" y="${y(x.v) - 5}" text-anchor="middle" font-size="9" fill="var(--ink)">${fmtNum(x.v, x.v < 10 ? 1 : 0)}</text>`;
+      }
+      out += `<text x="${cx(m)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="var(--muted)">${MONTHS[m]}</text>`;
+    });
+    // Vorjahr als gestrichelte Linie; Lücken unterbrechen die Linie
+    let seg = [];
+    const flush = () => { if(seg.length > 1) out += `<polyline points="${seg.join(" ")}" fill="none" stroke="var(--cold)" stroke-width="2" stroke-dasharray="5 4"/>`; seg = []; };
+    prev.forEach((x, m) => {
+      if(!x){ flush(); return; }
+      seg.push(`${cx(m).toFixed(1)},${y(x.v).toFixed(1)}`);
+      out += `<circle cx="${cx(m)}" cy="${y(x.v)}" r="2.5" fill="var(--cold)"><title>${MONTHS[m]} ${year-1}: ${fmtNum(x.v, M.useDigits + 1)}${unit}</title></circle>`;
+    });
+    flush();
+    $(k + "-chart").innerHTML = `<svg class="fit" viewBox="0 0 ${W} ${H}" role="img" aria-label="Balkendiagramm: ${M.name}verbrauch je Monat ${year}">${out}</svg>`;
+    $(k + "-legend").innerHTML = `<span class="b">${year} (${M.unit})</span>${prevAny ? `<span class="p">Vorjahr ${year-1}</span>` : ""}`;
+  }
+
+  // Liste der Ablesungen
+  const box = $(k + "-list");
+  if(!r.length){ box.innerHTML = `<p class="hint">Noch nichts eingetragen.</p>`; return; }
+  const rows = r.map((x, i) => {
+    let diff = "";
+    if(i > 0){
+      const d = x.value - r[i-1].value;
+      diff = d < 0 ? `<span class="refill" title="Stand ist gesunken – Zählerwechsel?">Wechsel?</span>` : "+" + fmtNum(d, M.readDigits);
+    }
+    return `<tr><td>${fmtDate(x.t)}</td><td class="num">${fmtNum(x.value, M.readDigits)}</td><td class="num">${diff}</td>
+      <td class="num"><button class="ghost" data-mdel="${x.id}" aria-label="Ablesung vom ${fmtDate(x.t)} löschen">Löschen</button></td></tr>`;
+  }).reverse().join("");
+  box.innerHTML = `<table><thead><tr><th>Datum</th><th class="num">Stand</th><th class="num">Verbrauch</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function saveMeters(){
+  for(const k of Object.keys(METERS)) renderMeter(k);
+  try {
+    localStorage.setItem(METER_KEY, JSON.stringify(meterState));
+    setStatus("Gespeichert auf diesem Gerät.");
+  } catch(e) {
+    setStatus("Speichern hat nicht geklappt. Ist der Speicher des Geräts voll?", true);
+  }
+}
+
+function normalizeMeters(d){
+  const out = {};
+  for(const k of Object.keys(METERS)){
+    const list = d && d[k] && Array.isArray(d[k].readings) ? d[k].readings : [];
+    out[k] = { readings: list.filter(r => r && r.date && Number.isFinite(Number(r.value)))
+      .map(r => ({ id: String(r.id), date: String(r.date), value: Number(r.value), created: Number(r.created) || 0 })) };
+  }
+  return out;
+}
+
+for(const k of Object.keys(METERS)){
+  $("tab-" + k).innerHTML = meterHTML(k);
+  $(k + "-date").value = todayStr();
+  $(k + "-add").addEventListener("click", () => {
+    const M = METERS[k], err = $(k + "-err");
+    const date = $(k + "-date").value, value = parseMeter($(k + "-value").value);
+    if(!date){ err.textContent = "Bitte ein Datum wählen."; return; }
+    if(!Number.isFinite(value) || value < 0){ err.textContent = `Bitte den Zählerstand als Zahl in ${M.unit} eintragen.`; return; }
+    const before = meterState[k].readings.filter(r => r.date <= date).sort((a,b) => a.date.localeCompare(b.date) || a.created - b.created).pop();
+    if(before && value < before.value &&
+       !confirm(`Der Zählerstand ist kleiner als am ${fmtDate(toTime(before.date))} (${fmtNum(before.value, M.readDigits)} ${M.unit}). Trotzdem speichern, z. B. nach einem Zählerwechsel?`)) return;
+    err.textContent = "";
+    meterState[k].readings.push({ id: newId(), date, value, created: Date.now() });
+    $(k + "-value").value = "";
+    meterYear[k] = Number(date.slice(0, 4));
+    saveMeters();
+  });
+  $(k + "-list").addEventListener("click", e => {
+    const id = e.target.closest("[data-mdel]")?.dataset.mdel;
+    if(!id) return;
+    if(!confirm("Diese Ablesung löschen?")) return;
+    meterState[k].readings = meterState[k].readings.filter(r => r.id !== id);
+    saveMeters();
+  });
+  $(k + "-prev").addEventListener("click", () => { meterYear[k]--; renderMeter(k); });
+  $(k + "-next").addEventListener("click", () => { meterYear[k]++; renderMeter(k); });
+}
+
+// ---------- Reiter: Heizöl · Wasser · Strom ----------
+const TAB_KEY = "heizoel-reiter";
+function showTab(name){
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  document.querySelectorAll(".tab").forEach(t => { t.hidden = t.id !== "tab-" + name; });
+  try { localStorage.setItem(TAB_KEY, name); } catch(e) {}
+}
+document.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]");
+  if(b) showTab(b.dataset.tab);
 });
 
 // ---------- Start: Daten vom Gerät laden ----------
@@ -545,9 +829,15 @@ try {
   const raw = localStorage.getItem(STORE_KEY);
   if(raw) state = normalize(JSON.parse(raw));
 } catch(e) {}
+try {
+  const raw = localStorage.getItem(METER_KEY);
+  if(raw) meterState = normalizeMeters(JSON.parse(raw));
+} catch(e) {}
 loaded = true;
 setStatus("Deine Daten liegen nur auf diesem Gerät. Exportiere sie ab und zu als Sicherung.");
 render();
+for(const k of Object.keys(METERS)) renderMeter(k);
+try { const t = localStorage.getItem(TAB_KEY); if(t === "water" || t === "power") showTab(t); } catch(e) {}
 
 // Offline-Fähigkeit: Service Worker registrieren
 if("serviceWorker" in navigator && location.protocol !== "file:"){
