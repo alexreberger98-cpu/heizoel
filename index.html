@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Heizöl-Stand</title>
-<meta name="theme-color" content="#18262E">
+<title>Zählwerk</title>
+<meta name="theme-color" content="#E4E8EB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1215" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Heizöl">
+<meta name="apple-mobile-web-app-title" content="Zählwerk">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -176,7 +177,7 @@ details .row{margin-top:8px}
 </head>
 <body data-tab="oil">
 <main>
-  <h1>Heizöl-Stand</h1>
+  <h1>Zählwerk</h1>
   <nav class="tabs" role="tablist" aria-label="Bereich wählen">
     <button role="tab" data-tab="oil" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 13h14"/></svg>Heizöl</button>
     <button role="tab" data-tab="water" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Wasser</button>
@@ -248,7 +249,7 @@ details .row{margin-top:8px}
 <script>
 // ---------- Version ----------
 // Bei jeder Änderung hier die Versionsnummer erhöhen und das Datum anpassen (JJJJ-MM-TT).
-const APP_VERSION = "1.5";
+const APP_VERSION = "1.6";
 const APP_DATE = "2026-12-16";
 document.getElementById("version").textContent =
   "Version " + APP_VERSION + " · Stand " + APP_DATE.split("-").reverse().join(".");
@@ -566,11 +567,11 @@ function buildCsv(){
 $("btnExport").addEventListener("click", async () => {
   $("expMsg").textContent = "";
   if(!state.readings.length && !Object.keys(METERS).some(k => meterState[k].readings.length)){ $("expMsg").textContent = "Noch keine Ablesungen zum Exportieren."; return; }
-  const name = "heizoel-ablesungen-" + todayStr() + ".csv";
+  const name = "zaehlwerk-ablesungen-" + todayStr() + ".csv";
   const file = new File([buildCsv()], name, { type: "text/csv" });
   try {
     if(navigator.canShare && navigator.canShare({ files: [file] })){
-      await navigator.share({ files: [file], title: "Heizöl-Ablesungen" });   // iPhone: Teilen-Menü, z. B. „In Dateien sichern“
+      await navigator.share({ files: [file], title: "Zählwerk-Ablesungen" });   // iPhone: Teilen-Menü, z. B. „In Dateien sichern“
       return;
     }
   } catch(e) { if(e && e.name === "AbortError") return; }
