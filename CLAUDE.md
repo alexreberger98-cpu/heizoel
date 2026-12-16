@@ -26,11 +26,14 @@ Ich bin Programmier-Einsteiger und lerne gerade „Vibe Coding“.
 1. **Daten:** Die Ablesungen liegen im `localStorage` unter dem Schlüssel
    `heizoel-tracker-v1` im Format
    `{settings:{capacity, reserve}, readings:[{id, date:"JJJJ-MM-TT", liters, created}]}`.
+   Wasser und Strom liegen getrennt davon unter `heizoel-zaehler-v1` im Format
+   `{water:{readings:[{id, date, value, created}]}, power:{readings:[…]}}`.
    Schlüssel und Format nie ändern, ohne vorher zu fragen. Falls doch nötig,
    alte Daten beim Start automatisch übernehmen (Migration), nie verwerfen.
 2. **Export/Import:** Das CSV-Format (`Datum;Liter`, plus Zeilen `Tankgröße;…`
-   und `Reserve;…`) muss rückwärtskompatibel bleiben. Ältere Exporte müssen
-   sich immer importieren lassen.
+   und `Reserve;…`, danach optional `Zähler;Datum;Stand` und Zeilen
+   `Wasser;JJJJ-MM-TT;123,456` bzw. `Strom;…`) muss rückwärtskompatibel
+   bleiben. Ältere Exporte müssen sich immer importieren lassen.
 3. **Updates:** Bei jeder Änderung an einer Datei die Versionsnummer in `sw.js`
    (`const CACHE = "heizoel-v…"`) um eins erhöhen. Kommen Dateien hinzu oder
    fallen weg, die Liste `FILES` in `sw.js` anpassen.
