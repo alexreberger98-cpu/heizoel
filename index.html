@@ -13,132 +13,174 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
+/* Gestaltung „Zählwerk“: kühles Grau wie ein Zählergehäuse, je Bereich eine eigene Farbe (--acc).
+   Nur Systemschriften – keine Anfragen an fremde Server. */
 :root{
-  --bg:#E9EEF1; --surface:#FFFFFF; --ink:#18262E; --muted:#56666F; --line:#CBD5DB;
-  --oil:#E0A526; --oil-ink:#865700; --cold:#2F6A8C; --warn:#B3401E; --field:#F4F7F8;
+  --bg:#E4E8EB; --surface:#FFFFFF; --ink:#1A2229; --muted:#56636B; --line:#CDD5DA; --field:#F1F4F6;
+  --wheel:#1E2328; --wheel-ink:#F4F6F7; --red:#C62828; --warn:#B3261E; --cold:#2F6A8C;
+  --oil:#A86B0C; --water:#1C64A0; --power:#2C7A57; --on-acc:#FFFFFF;
+  --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --acc: var(--oil);
   color-scheme: light;
   box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-top:env(safe-area-inset-top,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0F171C; --surface:#17232A; --ink:#E6EDF1; --muted:#93A4AE; --line:#2B3A43;
-    --oil:#D99A1E; --oil-ink:#F0B847; --cold:#7FB2D1; --warn:#F08A66; --field:#101A20;
+    --bg:#0E1215; --surface:#171D22; --ink:#E7ECEF; --muted:#8E9BA3; --line:#2A333A; --field:#0E1215;
+    --wheel:#05080A; --wheel-ink:#F4F6F7; --red:#D8423A; --warn:#FF8A80; --cold:#7FB2D1;
+    --oil:#E0A23A; --water:#5AA6E6; --power:#5FC08E; --on-acc:#0E1215;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0F171C; --surface:#17232A; --ink:#E6EDF1; --muted:#93A4AE; --line:#2B3A43;
-  --oil:#D99A1E; --oil-ink:#F0B847; --cold:#7FB2D1; --warn:#F08A66; --field:#101A20;
+  --bg:#0E1215; --surface:#171D22; --ink:#E7ECEF; --muted:#8E9BA3; --line:#2A333A; --field:#0E1215;
+  --wheel:#05080A; --wheel-ink:#F4F6F7; --red:#D8423A; --warn:#FF8A80; --cold:#7FB2D1;
+  --oil:#E0A23A; --water:#5AA6E6; --power:#5FC08E; --on-acc:#0E1215;
   color-scheme: dark;
 }
+body[data-tab="water"]{--acc:var(--water)}
+body[data-tab="power"]{--acc:var(--power)}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none !important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.5}
-main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
-h1{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;font-weight:600;font-size:1.6rem;margin:4px 0 2px}
-h2{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;font-weight:600;font-size:1.2rem;margin:0 0 12px}
-.sub{color:var(--muted);margin:0 0 20px}
-.status{font-size:.9rem;color:var(--muted);margin-bottom:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5}
+main{max-width:640px;margin:0 auto;padding:18px 16px calc(110px + env(safe-area-inset-bottom,0px))}
+h1{font:700 1.3rem/1.2 var(--round);margin:2px 0 2px}
+h2{font:700 1.2rem/1.3 var(--round);margin:0 0 10px}
+.sub{color:var(--muted);font-size:.95rem;margin:0 0 14px}
+.status{font-size:.88rem;color:var(--muted);margin-bottom:14px}
 .status.warn{color:var(--warn)}
 
-.hero{display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
-.tank svg{width:120px;height:auto;display:block}
-.big{font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;font-weight:600;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:0}
-.big-label{color:var(--muted);margin:0 0 4px}
-.facts{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;color:var(--muted);font-size:.95rem}
+/* Kopfbereich mit Zählwerk */
+.hero{background:var(--surface);border-radius:22px;padding:24px 18px 18px;box-shadow:inset 0 6px 0 var(--acc)}
+.when{font-size:.9rem;color:var(--muted);margin:0 0 10px}
+.counter{display:flex;align-items:flex-end;gap:3px;margin:0 0 16px}
+.counter i{font:600 1.85rem/1 var(--mono);font-style:normal;background-color:var(--wheel);color:var(--wheel-ink);width:1.45em;padding:.28em 0 .24em;text-align:center;border-radius:5px;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(0,0,0,.35))}
+.counter i.d{background-color:var(--red)}
+.counter span{font:600 1.05rem var(--round);margin-left:8px;color:var(--muted);align-self:center}
+.counter.sm{margin:0}
+.counter.sm i{font-size:1.15rem;width:1.5em}
+.regs{display:grid;gap:10px;margin-bottom:18px}
+.regs > div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.regs small{font-size:.88rem;color:var(--muted);line-height:1.25}
+.say{font:700 1.75rem/1.15 var(--round);margin:0 0 4px;letter-spacing:-.01em}
+.big-label{color:var(--muted);margin:0}
+.gauge{margin:16px 0 4px;height:12px;background:var(--bg);border-radius:6px;position:relative;overflow:hidden}
+.gauge div{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:6px}
+.gauge em{position:absolute;top:0;bottom:0;width:2px;background:var(--warn)}
+.gl{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.cmp{margin-top:14px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:.9rem}
+.cmp i{height:10px;border-radius:5px;background:var(--acc)} .cmp i.p{background:var(--line)}
+.cmp b{font:600 .95rem var(--round);text-align:right}
+.facts{display:grid;gap:2px;margin-top:12px;color:var(--muted);font-size:.95rem}
 .facts b{color:var(--ink);font-weight:600}
-.order{margin-top:14px;padding:10px 12px;border-left:4px solid var(--oil);background:var(--field);border-radius:4px}
-.order.urgent{border-left-color:var(--warn)}
-.empty{grid-column:1/-1}
+.order{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.95rem}
+.order::before{content:"";flex:none;width:22px;height:22px;margin-top:1px;background:var(--acc);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat}
+.order.urgent{color:var(--warn);font-weight:600}
+.order.urgent::before{background:var(--warn)}
+.hero .hint{margin-top:14px}
 
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
-.chart-panel{margin-top:20px}
+/* Abschnitte: ruhig, ohne Kästen; nur Eingabe und Listen liegen auf Flächen */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}
+.panel{margin-top:32px}
 .chart-wrap{overflow-x:auto}
 .chart-wrap svg{width:100%;min-width:520px;height:auto;display:block}
-.legend{display:flex;gap:18px;font-size:.88rem;color:var(--muted);margin-top:8px;flex-wrap:wrap}
-.legend span::before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--oil)}
+.chart-wrap svg.fit{min-width:0}
+.legend{display:flex;gap:6px 16px;font-size:.85rem;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--acc)}
 .legend .f::before{background:repeating-linear-gradient(90deg,var(--cold) 0 5px,transparent 5px 9px)}
 .legend .r::before{background:repeating-linear-gradient(90deg,var(--warn) 0 3px,transparent 3px 6px)}
+.legend .b::before{width:12px;height:12px;border-radius:3px}
+.legend .p::before{background:repeating-linear-gradient(90deg,var(--ink) 0 5px,transparent 5px 9px)}
 
-label{display:block;font-size:.92rem;color:var(--muted);margin-bottom:4px}
-input{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0;min-height:48px;display:block}
-input[type="date"]{-webkit-appearance:none;appearance:none;text-align:left}
-input::-webkit-date-and-time-value{text-align:left}
-input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
-.row > div{min-width:0}
-button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 16px;cursor:pointer;background:var(--ink);color:var(--surface)}
-button.ghost{background:transparent;color:var(--muted);padding:6px 8px;font-weight:500}
+/* Eingabe wie in den iPhone-Einstellungen: Bezeichnung links, Wert rechts */
+.row{background:var(--surface);border-radius:16px;overflow:hidden;margin-bottom:12px}
+.row > div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 16px;border-bottom:1px solid var(--line);min-width:0}
+.row > div:last-child{border-bottom:0}
+label{color:var(--ink);flex:1 1 auto;min-width:0}
+input{font:inherit;color:var(--ink);background:transparent;border:0;border-radius:8px;padding:8px 0;width:42%;flex:none;min-height:44px;text-align:right}
+input::placeholder{color:var(--muted)}
+input[type="date"]{-webkit-appearance:none;appearance:none;text-align:right}
+input::-webkit-date-and-time-value{text-align:right}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:11px 16px;cursor:pointer;background:var(--ink);color:var(--surface)}
+#btnAdd,button.add{display:block;width:100%;font:700 1.05rem var(--round);min-height:52px;background:var(--acc);color:var(--on-acc)}
+button.ghost{background:transparent;color:var(--muted);padding:8px 4px;min-height:44px;font-weight:500;border-radius:8px}
 button.ghost:hover{color:var(--warn)}
-.hint{font-size:.88rem;color:var(--muted);margin-top:10px}
+.hint{font-size:.88rem;color:var(--muted);margin:10px 0 0}
 .err{color:var(--warn);font-size:.9rem;margin-top:8px;min-height:1.2em}
 
 table{width:100%;border-collapse:collapse;font-size:.95rem}
-th{text-align:left;font-weight:500;color:var(--muted);padding:6px 4px;border-bottom:1px solid var(--line)}
-td{padding:8px 4px;border-bottom:1px solid var(--line)}
+th{text-align:left;font-weight:500;color:var(--muted);font-size:.85rem;padding:12px 4px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 4px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.multi{font-size:.88rem}
 .refill{color:var(--cold)}
-.list-wrap{max-height:360px;overflow-y:auto}
+.list-wrap{max-height:420px;overflow-y:auto;background:var(--surface);border-radius:16px;padding:0 12px}
+.list-wrap > .hint{margin:0;padding:14px 4px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
-button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line);margin-top:14px}
+button.secondary{background:var(--surface);color:var(--ink);border:1px solid var(--line);min-height:48px}
 
 details{margin-top:20px}
-summary{cursor:pointer;color:var(--muted)}
-details .row{margin-top:14px}
+summary{cursor:pointer;color:var(--muted);min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"›";font-size:1.3rem;line-height:1;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details .row{margin-top:8px}
 
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:4px;margin:12px 0 14px}
-.tabs button{background:transparent;color:var(--muted);font-weight:500;min-height:44px;padding:8px 6px}
-.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.legend .b::before{width:12px;height:12px;border-radius:2px}
-.legend .p::before{background:repeating-linear-gradient(90deg,var(--cold) 0 5px,transparent 5px 9px)}
+/* Reiter unten wie bei iPhone-Apps */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,1fr);
+  background:var(--surface);background:color-mix(in srgb,var(--surface) 90%,transparent);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px;
+  background:transparent;color:var(--muted);font:600 .75rem var(--round);border-radius:10px}
+.tabs button svg{width:26px;height:26px}
+.tabs button[aria-selected="true"]{color:var(--acc)}
+
 .yearnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .yearnav h2{margin:0}
-.yearnav div{display:flex;align-items:center;gap:4px}
-.yearnav b{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
-.yearnav button{background:transparent;color:var(--ink);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0}
+.yearnav div{display:flex;align-items:center;gap:6px}
+.yearnav b{font:700 1.05rem var(--round);min-width:3em;text-align:center;font-variant-numeric:tabular-nums}
+.yearnav button{background:var(--surface);color:var(--ink);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0;border-radius:12px;font-size:1.2rem}
 .yearnav button:disabled{opacity:.35;cursor:default}
-.backup{margin-top:20px}
-.backup .btns button{margin-top:4px}
-.hero.meter{grid-template-columns:1fr}
-.chart-wrap svg.fit{min-width:0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
-.seg button{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500;font-size:.92rem;min-height:44px;padding:6px 8px}
+.seg button{background:transparent;color:var(--muted);border:1px solid var(--line);font:600 .9rem var(--round);min-height:44px;padding:6px 8px;border-radius:999px}
 .seg button:last-child:nth-child(odd){grid-column:1/-1}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink);font-weight:600}
-table.multi{font-size:.88rem}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.backup .btns button{margin-top:4px}
 
-.version{margin:28px 0 0;text-align:center;font-size:.9rem;color:var(--muted)}
+.version{margin:32px 0 0;text-align:center;font-size:.85rem;color:var(--muted)}
 
 @media (max-width:720px){
   .grid{grid-template-columns:1fr}
-  .hero{grid-template-columns:84px 1fr;gap:16px;padding:18px}
-  .tank svg{width:84px}
 }
 @media (max-width:520px){
-  main{padding:14px 12px 40px}
-  .row{grid-template-columns:1fr}
-  .panel{padding:16px}
-  .hero{grid-template-columns:64px 1fr;gap:14px;padding:16px}
-  .tank svg{width:64px}
-  .facts{flex-direction:column;gap:2px}
-  #btnAdd,button.add{width:100%;min-height:48px}
+  main{padding-left:12px;padding-right:12px}
+  .hero{padding:22px 16px 16px}
   .chart-wrap svg{min-width:460px}
   table{font-size:.9rem}
-  th,td{padding:8px 3px}
-  button.ghost{padding:8px 4px}
+  th,td{padding-left:3px;padding-right:3px}
+}
+@media (min-width:721px){
+  .tabs{left:50%;right:auto;transform:translateX(-50%);width:420px;bottom:12px;border:1px solid var(--line);border-radius:18px;padding-bottom:6px}
 }
 </style>
 </head>
-<body>
+<body data-tab="oil">
 <main>
   <h1>Heizöl-Stand</h1>
   <nav class="tabs" role="tablist" aria-label="Bereich wählen">
-    <button role="tab" data-tab="oil" aria-selected="true">Heizöl</button>
-    <button role="tab" data-tab="water" aria-selected="false">Wasser</button>
-    <button role="tab" data-tab="power" aria-selected="false">Strom</button>
+    <button role="tab" data-tab="oil" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M5 13h14"/></svg>Heizöl</button>
+    <button role="tab" data-tab="water" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>Wasser</button>
+    <button role="tab" data-tab="power" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg>Strom</button>
   </nav>
   <div id="status" class="status"></div>
 
@@ -147,53 +189,51 @@ table.multi{font-size:.88rem}
 
   <section class="hero" id="hero" aria-live="polite"></section>
 
-  <section class="panel chart-panel" id="chartPanel" hidden>
+  <section class="panel">
+    <h2>Neue Ablesung</h2>
+    <div class="row">
+      <div><label for="inDate">Datum</label><input type="date" id="inDate"></div>
+      <div><label for="inLiters">Stand in Litern</label><input type="number" id="inLiters" inputmode="numeric" min="0" step="1" placeholder="z. B. 3200"></div>
+    </div>
+    <button id="btnAdd">Ablesung speichern</button>
+    <div class="err" id="addErr"></div>
+    <p class="hint">Tipp: Nach dem Tanken direkt einen neuen Stand eintragen, idealerweise auch kurz davor. Steigt der Stand, erkennt das Tool automatisch eine Betankung.</p>
+
+    <details>
+      <summary>Einstellungen zum Tank</summary>
+      <div class="row">
+        <div><label for="inCap">Tankgröße (Liter)</label><input type="number" id="inCap" inputmode="numeric" min="100" step="100"></div>
+        <div><label for="inRes">Reserve (Liter)</label><input type="number" id="inRes" inputmode="numeric" min="0" step="50"></div>
+      </div>
+      <p class="hint">Die Reserve ist der Stand, ab dem du spätestens bestellen willst.</p>
+    </details>
+  </section>
+
+  <section class="panel" id="chartPanel" hidden>
     <h2>Verlauf und Prognose</h2>
     <div class="chart-wrap" id="chart"></div>
     <div class="legend"><span>Abgelesen</span><span class="f">Prognose</span><span class="r">Reserve</span></div>
   </section>
 
-  <section class="panel chart-panel" id="profilePanel" hidden>
+  <section class="panel" id="profilePanel" hidden>
     <h2>Dein Verbrauchsprofil</h2>
-    <p class="hint" style="margin-top:-6px">Durchschnittlicher Verbrauch pro Tag in jedem Monat. Kräftige Balken sind aus deinen Ablesungen gelernt, blasse Balken stützen sich noch auf die Standardkurve.</p>
+    <p class="hint" style="margin:-4px 0 8px">Durchschnittlicher Verbrauch pro Tag in jedem Monat. Kräftige Balken sind aus deinen Ablesungen gelernt, blasse Balken stützen sich noch auf die Standardkurve.</p>
     <div class="chart-wrap" id="profile"></div>
     <div class="legend"><span>Dein Profil (L/Tag)</span><span class="f">Standardkurve zum Vergleich</span></div>
   </section>
 
-  <div class="grid">
-    <section class="panel">
-      <h2>Neue Ablesung</h2>
-      <div class="row">
-        <div><label for="inDate">Datum</label><input type="date" id="inDate"></div>
-        <div><label for="inLiters">Stand in Litern</label><input type="number" id="inLiters" inputmode="numeric" min="0" step="1" placeholder="z. B. 3200"></div>
-      </div>
-      <button id="btnAdd">Ablesung speichern</button>
-      <div class="err" id="addErr"></div>
-      <p class="hint">Tipp: Nach dem Tanken direkt einen neuen Stand eintragen, idealerweise auch kurz davor. Steigt der Stand, erkennt das Tool automatisch eine Betankung.</p>
-
-      <details>
-        <summary>Einstellungen zum Tank</summary>
-        <div class="row">
-          <div><label for="inCap">Tankgröße (Liter)</label><input type="number" id="inCap" min="100" step="100"></div>
-          <div><label for="inRes">Reserve (Liter)</label><input type="number" id="inRes" min="0" step="50"></div>
-        </div>
-        <p class="hint">Die Reserve ist der Stand, ab dem du spätestens bestellen willst.</p>
-      </details>
-    </section>
-
-    <section class="panel">
-      <h2>Bisherige Ablesungen</h2>
-      <div class="list-wrap" id="list"></div>
-    </section>
-  </div>
+  <section class="panel">
+    <h2>Bisherige Ablesungen</h2>
+    <div class="list-wrap" id="list"></div>
+  </section>
   </div>
 
   <div class="tab" id="tab-water" hidden></div>
   <div class="tab" id="tab-power" hidden></div>
 
-  <section class="panel backup">
+  <section class="panel backup" style="margin-top:40px">
     <h2>Sicherung</h2>
-    <p class="hint" style="margin-top:-6px">Eine Datei mit allen Ablesungen: Heizöl, Wasser und Strom.</p>
+    <p class="hint" style="margin:-4px 0 12px">Eine Datei mit allen Ablesungen: Heizöl, Wasser und Strom.</p>
     <div class="btns">
       <button class="secondary" id="btnExport">Exportieren (CSV)</button>
       <button class="secondary" id="btnImport">Importieren</button>
@@ -208,7 +248,7 @@ table.multi{font-size:.88rem}
 <script>
 // ---------- Version ----------
 // Bei jeder Änderung hier die Versionsnummer erhöhen und das Datum anpassen (JJJJ-MM-TT).
-const APP_VERSION = "1.4";
+const APP_VERSION = "1.5";
 const APP_DATE = "2026-12-16";
 document.getElementById("version").textContent =
   "Version " + APP_VERSION + " · Stand " + APP_DATE.split("-").reverse().join(".");
@@ -231,6 +271,14 @@ function todayStr(){
 function toTime(s){ const [y,m,d] = s.split("-").map(Number); return Date.UTC(y, m-1, d); }
 function fmtDate(t){ return new Date(t).toLocaleDateString("de-DE",{timeZone:"UTC",day:"2-digit",month:"2-digit",year:"numeric"}); }
 function fmtMonth(t){ return new Date(t).toLocaleDateString("de-DE",{timeZone:"UTC",month:"long",year:"numeric"}); }
+function fmtDateLong(t){ return new Date(t).toLocaleDateString("de-DE",{timeZone:"UTC",day:"numeric",month:"long",year:"numeric"}); }
+// Zählwerk wie auf einem echten Zähler: ganze Stellen dunkel, Nachkommastellen rot
+function counterHTML(value, minDigits, decimals, unit, small){
+  const [whole, dec = ""] = value.toFixed(decimals).split(".");
+  const cells = [...whole.padStart(minDigits, "0")].map(c => `<i>${c}</i>`).join("") + [...dec].map(c => `<i class="d">${c}</i>`).join("");
+  const text = value.toLocaleString("de-DE", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + " " + unit;
+  return `<div class="counter${small ? " sm" : ""}" role="img" aria-label="${text}">${cells}${small ? "" : `<span aria-hidden="true">${unit}</span>`}</div>`;
+}
 function fmtL(n){ return Math.round(n).toLocaleString("de-DE") + " L"; }
 
 const DIM = [31,28,31,30,31,30,31,31,30,31,30,31];
@@ -312,29 +360,20 @@ function analyze(){
 }
 
 // ---------- Anzeige ----------
-function tankSVG(level, cap, reserve){
-  const H = 180, top = 10, inner = H - 20;
-  const pct = Math.max(0, Math.min(1, level / cap));
-  const fillH = inner * pct;
-  const resY = top + inner - inner * Math.min(1, reserve / cap);
-  return `<svg viewBox="0 0 120 ${H+20}" role="img" aria-label="Tank zu ${Math.round(pct*100)} Prozent gefüllt">
-    <rect x="14" y="${top}" width="92" height="${inner}" rx="12" fill="var(--field)" stroke="var(--line)" stroke-width="2"/>
-    <clipPath id="tc"><rect x="15" y="${top+1}" width="90" height="${inner-2}" rx="11"/></clipPath>
-    <rect clip-path="url(#tc)" x="15" y="${top + inner - fillH}" width="90" height="${fillH}" fill="var(--oil)"/>
-    <line x1="8" x2="112" y1="${resY}" y2="${resY}" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 3"/>
-    <text x="60" y="${H+14}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)" font-family="-apple-system, system-ui, sans-serif">${Math.round(pct*100)} %</text>
-  </svg>`;
-}
-
 function renderHero(a){
   const hero = $("hero"), s = state.settings;
+  const gauge = level => {
+    const pct = Math.max(0, Math.min(100, level / s.capacity * 100)), res = Math.min(100, s.reserve / s.capacity * 100);
+    return `<div class="gauge" role="img" aria-label="Tank zu ${Math.round(pct)} Prozent gefüllt"><div style="width:${pct}%"></div><em style="left:${res}%"></em></div>
+      <div class="gl"><span>Reserve ${fmtL(s.reserve)}</span><span>Tank ${fmtL(s.capacity)}</span></div>`;
+  };
   if(!a.profile){
     const n = state.readings.length;
-    const level = n ? a.sorted[a.sorted.length-1].liters : 0;
-    hero.innerHTML = `<div class="tank">${tankSVG(level, s.capacity, s.reserve)}</div>
-      <div><p class="big-label">${n === 0 ? "Noch keine Ablesung" : "Erste Ablesung gespeichert"}</p>
-      <p class="big" style="font-size:1.6rem">${n === 0 ? "Trag deinen aktuellen Stand ein." : "Noch eine Ablesung, dann gibt’s die Prognose."}</p>
-      <p class="hint">${n === 0 ? "Ab zwei Ablesungen mit Verbrauch dazwischen rechnet das Tool aus, wie lange dein Öl reicht." : "Am besten in ein bis zwei Wochen wieder ablesen."}</p></div>`;
+    const last = n ? a.sorted[a.sorted.length-1] : null;
+    hero.innerHTML = `${last ? `<p class="when">Zuletzt abgelesen am ${fmtDateLong(last.t)}</p>${counterHTML(last.liters, 4, 0, "Liter")}` : ""}
+      <p class="say">${n === 0 ? "Trag deinen aktuellen Stand ein." : "Noch eine Ablesung, dann gibt’s die Prognose."}</p>
+      <p class="big-label">${n === 0 ? "Ab zwei Ablesungen mit Verbrauch dazwischen rechnet das Tool aus, wie lange dein Öl reicht." : "Am besten in ein bis zwei Wochen wieder ablesen."}</p>
+      ${last ? gauge(last.liters) : ""}`;
     return;
   }
   const daysLeft = a.emptyT ? Math.max(0, Math.round((a.emptyT - a.today) / DAY)) : null;
@@ -343,27 +382,24 @@ function renderHero(a){
   if(a.reserveT){
     order = daysToReserve <= 0
       ? `<div class="order urgent">Die Reserve von ${fmtL(s.reserve)} ist voraussichtlich erreicht. Zeit zum Bestellen.</div>`
-      : `<div class="order${daysToReserve < 30 ? " urgent" : ""}">Nachbestellen bis etwa <b>${fmtDate(a.reserveT)}</b> (Reserve ${fmtL(s.reserve)} erreicht, in ca. ${daysToReserve} Tagen).</div>`;
+      : `<div class="order${daysToReserve < 30 ? " urgent" : ""}"><span>Nachbestellen bis etwa <b>${fmtDateLong(a.reserveT)}</b>, dann ist die Reserve von ${fmtL(s.reserve)} erreicht (in ca. ${daysToReserve} Tagen).</span></div>`;
   }
-  const headline = a.emptyT ? `bis ca. ${fmtMonth(a.emptyT)}` : "mehr als 3 Jahre";
-  hero.innerHTML = `<div class="tank">${tankSVG(a.estNow, s.capacity, s.reserve)}</div>
-    <div>
-      <p class="big-label">Dein Heizöl reicht voraussichtlich</p>
-      <p class="big">${headline}</p>
-      ${daysLeft !== null ? `<p class="big-label" style="margin-top:4px">das sind noch rund ${daysLeft.toLocaleString("de-DE")} Tage</p>` : ""}
-      <div class="facts">
-        <span>Heute geschätzt <b>${fmtL(a.estNow)}</b></span>
-        <span>Zuletzt abgelesen <b>${fmtL(a.last.liters)}</b> am ${fmtDate(a.last.t)}</span>
-        <span>Verbrauch zurzeit <b>~${a.perDayNow.toLocaleString("de-DE",{maximumFractionDigits:1})} L/Tag</b></span>
-        <span>Hochgerechnet <b>~${fmtL(a.perYear)}</b> pro Jahr</span>
-      </div>
-      ${order}
-      <p class="hint">${a.learnedMonths >= 12
-        ? "Die Prognose beruht vollständig auf deinem eigenen Verbrauchsprofil."
-        : a.learnedMonths > 0
-          ? `Für ${a.learnedMonths} von 12 Monaten ist dein eigener Verbrauch gelernt, der Rest folgt noch der Standardkurve.`
-          : "Noch wenig Daten: Die Prognose nutzt vorerst die Standardkurve und wird mit jeder Ablesung genauer."}</p>
-    </div>`;
+  const headline = a.emptyT ? `Reicht bis ca. ${fmtMonth(a.emptyT)}` : "Reicht mehr als 3 Jahre";
+  hero.innerHTML = `<p class="when">Zuletzt abgelesen am ${fmtDateLong(a.last.t)}</p>
+    ${counterHTML(a.last.liters, 4, 0, "Liter")}
+    <p class="say">${headline}</p>
+    <p class="big-label">${daysLeft !== null ? `Noch rund ${daysLeft.toLocaleString("de-DE")} Tage. ` : ""}Heute geschätzt ${fmtL(a.estNow)}.</p>
+    ${gauge(a.estNow)}
+    <div class="facts">
+      <span>Verbrauch zurzeit <b>~${a.perDayNow.toLocaleString("de-DE",{maximumFractionDigits:1})} L/Tag</b></span>
+      <span>Hochgerechnet <b>~${fmtL(a.perYear)}</b> pro Jahr</span>
+    </div>
+    ${order}
+    <p class="hint">${a.learnedMonths >= 12
+      ? "Die Prognose beruht vollständig auf deinem eigenen Verbrauchsprofil."
+      : a.learnedMonths > 0
+        ? `Für ${a.learnedMonths} von 12 Monaten ist dein eigener Verbrauch gelernt, der Rest folgt noch der Standardkurve.`
+        : "Noch wenig Daten: Die Prognose nutzt vorerst die Standardkurve und wird mit jeder Ablesung genauer."}</p>`;
 }
 
 function renderChart(a){
@@ -617,12 +653,12 @@ const METER_KEY = "heizoel-zaehler-v1";
 const METERS = {
   water: { name: "Wasser", unit: "m³", readDigits: 3, useDigits: 1,
     regs:  [{ key: "value", label: "Zählerstand", short: "Stand", example: "z. B. 123,456" }],
-    views: [{ id: "value", label: "Verbrauch", regs: ["value"] }] },
+    views: [{ id: "value", label: "Verbrauch", verb: "verbraucht", regs: ["value"] }] },
   power: { name: "Strom", unit: "kWh", readDigits: 1, useDigits: 0,
-    regs:  [{ key: "ht",   label: "1.8.1 HT (Hochtarif)",   short: "HT",     example: "z. B. 12345" },
-            { key: "nt",   label: "1.8.2 NT (Niedertarif)", short: "NT",     example: "z. B. 4567" },
-            { key: "feed", label: "2.8.0 Einspeisung",      short: "Einsp.", example: "z. B. 890" }],
-    views: [{ id: "buy",  label: "Gesamtbezug", regs: ["ht", "nt"] },
+    regs:  [{ key: "ht",   label: "HT (1.8.1)",           short: "HT",     example: "z. B. 12345" },
+            { key: "nt",   label: "NT (1.8.2)",           short: "NT",     example: "z. B. 4567" },
+            { key: "feed", label: "Einspeisung (2.8.0)",  short: "Einsp.", example: "z. B. 890" }],
+    views: [{ id: "buy",  label: "Gesamtbezug", verb: "bezogen", regs: ["ht", "nt"] },
             { id: "feed", label: "Einspeisung", regs: ["feed"] },
             { id: "ht",   label: "HT (1.8.1)",  regs: ["ht"] },
             { id: "nt",   label: "NT (1.8.2)",  regs: ["nt"] }] }
@@ -666,17 +702,21 @@ function meterUsage(r, regs){
 
 function meterHTML(k){
   const M = METERS[k];
-  const inputs = M.regs.map(g => `<div><label for="${k}-${g.key}">${M.regs.length > 1 ? g.label : "Zählerstand in " + M.unit}</label><input type="text" id="${k}-${g.key}" inputmode="decimal" autocomplete="off" placeholder="${g.example}"></div>`);
-  const fields = M.regs.length > 1
-    ? `<div class="row"><div><label for="${k}-date">Datum</label><input type="date" id="${k}-date"></div>${inputs[0]}</div>
-       <div class="row">${inputs.slice(1).join("")}</div>`
-    : `<div class="row"><div><label for="${k}-date">Datum</label><input type="date" id="${k}-date"></div>${inputs[0]}</div>`;
+  const inputs = M.regs.map(g => `<div><label for="${k}-${g.key}">${M.regs.length > 1 ? g.label : "Stand in " + M.unit}</label><input type="text" id="${k}-${g.key}" inputmode="decimal" autocomplete="off" placeholder="${g.example}"></div>`);
+  const fields = `<div class="row"><div><label for="${k}-date">Datum</label><input type="date" id="${k}-date"></div>${inputs.join("")}</div>`;
   const viewBtns = M.views.length > 1
     ? `<div class="seg" role="group" aria-label="Was soll das Diagramm zeigen?">${M.views.map(v => `<button data-view="${v.id}" aria-pressed="false">${v.label}</button>`).join("")}</div>`
     : "";
   return `<p class="sub">Einmal im Monat den ${M.name}zähler ablesen. Daraus ergibt sich der Verbrauch je Monat und im Jahr.</p>
   <section class="hero meter" id="${k}-hero" aria-live="polite"></section>
-  <section class="panel chart-panel" id="${k}-chartPanel" hidden>
+  <section class="panel">
+    <h2>Neue Ablesung</h2>
+    ${fields}
+    <button id="${k}-add" class="add">Ablesung speichern</button>
+    <div class="err" id="${k}-err"></div>
+    <p class="hint">Tipp: Am besten immer um den Monatsanfang ablesen. Nachkommastellen mit Komma eingeben.</p>
+  </section>
+  <section class="panel" id="${k}-chartPanel" hidden>
     <div class="yearnav">
       <h2>Je Monat</h2>
       <div><button id="${k}-prev" aria-label="Vorheriges Jahr">‹</button><b id="${k}-year"></b><button id="${k}-next" aria-label="Nächstes Jahr">›</button></div>
@@ -686,19 +726,10 @@ function meterHTML(k){
     <div class="legend" id="${k}-legend"></div>
     <p class="hint">Blasse Balken: Monat ist noch nicht vollständig durch Ablesungen abgedeckt.</p>
   </section>
-  <div class="grid">
-    <section class="panel">
-      <h2>Neue Ablesung</h2>
-      ${fields}
-      <button id="${k}-add" class="add">Ablesung speichern</button>
-      <div class="err" id="${k}-err"></div>
-      <p class="hint">Tipp: Am besten immer um den Monatsanfang ablesen. Nachkommastellen mit Komma eingeben.</p>
-    </section>
-    <section class="panel">
-      <h2>Bisherige Ablesungen (${M.unit})</h2>
-      <div class="list-wrap" id="${k}-list"></div>
-    </section>
-  </div>`;
+  <section class="panel">
+    <h2>Bisherige Ablesungen (${M.unit})</h2>
+    <div class="list-wrap" id="${k}-list"></div>
+  </section>`;
 }
 
 function renderMeter(k){
@@ -711,24 +742,24 @@ function renderMeter(k){
   const hero = $(k + "-hero"), panel = $(k + "-chartPanel");
 
   // Ablese-Erinnerung: einmal im Monat
-  let due = "", lastLine = "";
+  let due = "", top = "";
   if(r.length){
     const last = r[r.length-1], d = new Date(last.t);
     const next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
     const since = Math.round((today - last.t) / DAY);
     due = today >= next
-      ? `<div class="order urgent">Zeit für die monatliche Ablesung – die letzte ist ${since} Tage her.</div>`
-      : `<div class="order">Nächste Ablesung um den <b>${fmtDate(next)}</b>.</div>`;
-    lastLine = M.regs.length > 1
-      ? `<span>Zuletzt abgelesen am ${fmtDate(last.t)}: ${M.regs.map(g => `${g.short} <b>${has(last[g.key]) ? fmtNum(last[g.key], M.readDigits) : "–"}</b>`).join(" · ")}${unit}</span>`
-      : `<span>Zuletzt abgelesen <b>${fmtNum(last.value, M.readDigits)}${unit}</b> am ${fmtDate(last.t)}</span>`;
+      ? `<div class="order urgent"><span>Zeit für die monatliche Ablesung. Die letzte ist ${since} Tage her.</span></div>`
+      : `<div class="order"><span>Nächste Ablesung um den <b>${fmtDateLong(next)}</b></span></div>`;
+    // Letzter Stand als Zählwerk; bei Strom eine Zeile je Zählwerk
+    top = `<p class="when">Zuletzt abgelesen am ${fmtDateLong(last.t)}</p>` + (M.regs.length > 1
+      ? `<div class="regs">${M.regs.map(g => `<div><small>${g.label.replace(" ", "<br>")}</small>${has(last[g.key]) ? counterHTML(last[g.key], 5, M.readDigits, M.unit, true) : "–"}</div>`).join("")}</div>`
+      : counterHTML(last.value, 5, M.readDigits, M.unit));
   }
 
   if(!keys.length){
     panel.hidden = true;
-    hero.innerHTML = `<div><p class="big-label">${r.length ? "Erste Ablesung gespeichert" : "Noch keine Ablesung"}</p>
-      <p class="big" style="font-size:1.6rem">${r.length ? "Nächsten Monat wieder ablesen." : "Trag den aktuellen Zählerstand ein."}</p>
-      <p class="hint">Ab zwei Ablesungen siehst du hier den Verbrauch je Monat und im Jahr.</p>${due}</div>`;
+    hero.innerHTML = `${top}<p class="say">${r.length ? "Nächsten Monat wieder ablesen." : "Trag den aktuellen Zählerstand ein."}</p>
+      <p class="big-label">Ab zwei Ablesungen siehst du hier den Verbrauch je Monat und im Jahr.</p>${due}`;
   } else {
     const minY = Math.floor(Math.min(...keys) / 12), maxY = Math.floor(Math.max(...keys) / 12);
     let year = meterYear[k] ?? maxY;
@@ -745,13 +776,19 @@ function renderMeter(k){
       const cur = monthsOf(v.id, year);
       if(cur.some(Boolean)) facts.push(`<span>${v.label} ${year} <b>${fmtNum(sum(cur), M.useDigits)}${unit}</b></span>`);
     });
-    if(mainPrev.some(Boolean)) facts.push(`<span>${M.views.length > 1 ? main.label + " " : "Vorjahr "}${year-1} <b>${fmtNum(sum(mainPrev), M.useDigits)}${unit}</b>${complete(mainPrev, year - 1) ? "" : " (unvollständig)"}</span>`);
-    facts.push(lastLine);
-    hero.innerHTML = `<div>
-      <p class="big-label">${M.views.length > 1 ? main.label : "Verbrauch"} ${year}${complete(mainCur, year) ? "" : " (bisher erfasst)"}</p>
-      <p class="big">${fmtNum(sum(mainCur), M.useDigits)}${unit}</p>
-      <div class="facts">${facts.join("")}</div>
-      ${due}</div>`;
+    // Vergleich mit dem Vorjahr als zwei Balken
+    const now = sum(mainCur), before = sum(mainPrev), wide = Math.max(now, before) || 1;
+    const cmp = mainPrev.some(Boolean)
+      ? `<div class="cmp" aria-label="Vergleich mit dem Vorjahr"><small>${year}</small><i style="width:${now / wide * 100}%"></i><b>${fmtNum(now, M.useDigits)}</b>
+          <small>${year-1}</small><i class="p" style="width:${before / wide * 100}%"></i><b>${fmtNum(before, M.useDigits)}</b></div>
+         ${complete(mainPrev, year - 1) ? "" : `<p class="hint" style="margin-top:4px">${year-1} ist nicht vollständig erfasst.</p>`}`
+      : "";
+    hero.innerHTML = `${top}
+      <p class="say">${fmtNum(now, M.useDigits)}${unit} ${main.verb} in ${year}</p>
+      <p class="big-label">${complete(mainCur, year) ? "Ganzes Jahr erfasst." : "Bisher erfasst."}</p>
+      ${cmp}
+      ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
+      ${due}`;
 
     // Balkendiagramm der gewählten Größe mit Vorjahreslinie
     panel.hidden = false;
@@ -780,7 +817,7 @@ function renderMeter(k){
       cur.forEach((x, m) => {
         if(x){
           const full = x.days >= daysInMonth(year, m);
-          out += `<rect x="${cx(m) - bw/2}" y="${y(x.v)}" width="${bw}" height="${y(0) - y(x.v)}" rx="3" fill="var(--oil)" opacity="${full ? 1 : 0.4}">
+          out += `<rect x="${cx(m) - bw/2}" y="${y(x.v)}" width="${bw}" height="${y(0) - y(x.v)}" rx="3" fill="var(--acc)" opacity="${full ? 1 : 0.4}">
               <title>${MONTHS[m]} ${year}: ${fmtNum(x.v, M.useDigits + 1)}${unit}${full ? "" : " (teilweise erfasst)"}</title></rect>
             <text x="${cx(m)}" y="${y(x.v) - 5}" text-anchor="middle" font-size="9" fill="var(--ink)">${fmtNum(x.v, x.v < 10 ? 1 : 0)}</text>`;
         }
@@ -788,11 +825,11 @@ function renderMeter(k){
       });
       // Vorjahr als gestrichelte Linie; Lücken unterbrechen die Linie
       let seg = [];
-      const flush = () => { if(seg.length > 1) out += `<polyline points="${seg.join(" ")}" fill="none" stroke="var(--cold)" stroke-width="2" stroke-dasharray="5 4"/>`; seg = []; };
+      const flush = () => { if(seg.length > 1) out += `<polyline points="${seg.join(" ")}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 3"/>`; seg = []; };
       prev.forEach((x, m) => {
         if(!x){ flush(); return; }
         seg.push(`${cx(m).toFixed(1)},${y(x.v).toFixed(1)}`);
-        out += `<circle cx="${cx(m)}" cy="${y(x.v)}" r="2.5" fill="var(--cold)"><title>${MONTHS[m]} ${year-1}: ${fmtNum(x.v, M.useDigits + 1)}${unit}</title></circle>`;
+        out += `<circle cx="${cx(m)}" cy="${y(x.v)}" r="2.5" fill="var(--ink)"><title>${MONTHS[m]} ${year-1}: ${fmtNum(x.v, M.useDigits + 1)}${unit}</title></circle>`;
       });
       flush();
       $(k + "-chart").innerHTML = `<svg class="fit" viewBox="0 0 ${W} ${H}" role="img" aria-label="Balkendiagramm: ${M.name}, ${view.label} je Monat ${year}">${out}</svg>`;
@@ -902,6 +939,7 @@ const TAB_KEY = "heizoel-reiter";
 function showTab(name){
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   document.querySelectorAll(".tab").forEach(t => { t.hidden = t.id !== "tab-" + name; });
+  document.body.dataset.tab = name;   // setzt die Farbe des Bereichs
   try { localStorage.setItem(TAB_KEY, name); } catch(e) {}
 }
 document.querySelector(".tabs").addEventListener("click", e => {
