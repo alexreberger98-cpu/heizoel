@@ -1,8 +1,9 @@
-# Heizöl-Stand – Hinweise für Claude Code
+# Zählwerk (früher „Heizöl-Stand“) – Hinweise für Claude Code
 
 ## Worum es geht
-Private Web-App, mit der ich den Heizölstand meines Tanks erfasse und eine
-Prognose bekomme, wie lange das Öl noch reicht. Ich nutze sie ausschließlich
+Private Web-App „Zählwerk“, mit der ich den Heizölstand meines Tanks erfasse
+und eine Prognose bekomme, wie lange das Öl noch reicht. Außerdem lese ich
+dort einmal im Monat Wasser- und Stromzähler ab. Ich nutze sie ausschließlich
 auf dem iPhone als Web-App vom Home-Bildschirm. Veröffentlicht wird sie über
 GitHub Pages direkt aus dem Branch `main` (Ordner `/`).
 
@@ -31,6 +32,7 @@ Ich bin Programmier-Einsteiger und lerne gerade „Vibe Coding“.
    (Strom: `ht` = 1.8.1 HT, `nt` = 1.8.2 NT, `feed` = 2.8.0 Einspeisung; der
    Gesamtbezug wird als HT + NT berechnet. Ältere Strom-Ablesungen mit nur
    `value` werden beim Start als `ht` übernommen).
+   Die Schlüssel behalten trotz neuem App-Namen das Präfix `heizoel-`.
    Schlüssel und Format nie ändern, ohne vorher zu fragen. Falls doch nötig,
    alte Daten beim Start automatisch übernehmen (Migration), nie verwerfen.
 2. **Export/Import:** Das CSV-Format (`Datum;Liter`, plus Zeilen `Tankgröße;…`
