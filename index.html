@@ -17,7 +17,7 @@
 /* Gestaltung „Zählwerk“: kühles Grau wie ein Zählergehäuse, je Bereich eine eigene Farbe (--acc).
    Nur Systemschriften – keine Anfragen an fremde Server. */
 :root{
-  --bg:#E4E8EB; --surface:#FFFFFF; --ink:#1A2229; --muted:#56636B; --line:#CDD5DA; --field:#F1F4F6;
+  --bg:#E4E8EB; --surface:#FFFFFF; --ink:#1A2229; --muted:#46525A; --line:#C3CCD2; --field:#F1F4F6;
   --wheel:#1E2328; --wheel-ink:#F4F6F7; --red:#C62828; --warn:#B3261E; --cold:#2F6A8C;
   --oil:#A86B0C; --water:#1C64A0; --power:#2C7A57; --on-acc:#FFFFFF;
   --round: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
@@ -30,14 +30,14 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0E1215; --surface:#171D22; --ink:#E7ECEF; --muted:#8E9BA3; --line:#2A333A; --field:#0E1215;
+    --bg:#0E1215; --surface:#171D22; --ink:#E7ECEF; --muted:#A6B2B9; --line:#36414A; --field:#0E1215;
     --wheel:#05080A; --wheel-ink:#F4F6F7; --red:#D8423A; --warn:#FF8A80; --cold:#7FB2D1;
     --oil:#E0A23A; --water:#5AA6E6; --power:#5FC08E; --on-acc:#0E1215;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0E1215; --surface:#171D22; --ink:#E7ECEF; --muted:#8E9BA3; --line:#2A333A; --field:#0E1215;
+  --bg:#0E1215; --surface:#171D22; --ink:#E7ECEF; --muted:#A6B2B9; --line:#36414A; --field:#0E1215;
   --wheel:#05080A; --wheel-ink:#F4F6F7; --red:#D8423A; --warn:#FF8A80; --cold:#7FB2D1;
   --oil:#E0A23A; --water:#5AA6E6; --power:#5FC08E; --on-acc:#0E1215;
   color-scheme: dark;
@@ -47,17 +47,17 @@ body[data-tab="power"]{--acc:var(--power)}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none !important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.5;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 main{max-width:640px;margin:0 auto;padding:18px 16px calc(110px + env(safe-area-inset-bottom,0px))}
 h1{font:700 1.3rem/1.2 var(--round);margin:2px 0 2px}
 h2{font:700 1.2rem/1.3 var(--round);margin:0 0 10px}
 .sub{color:var(--muted);font-size:.95rem;margin:0 0 14px}
-.status{font-size:.88rem;color:var(--muted);margin-bottom:14px}
+.status{font-size:.95rem;color:var(--muted);margin-bottom:14px}
 .status.warn{color:var(--warn)}
 
 /* Kopfbereich mit Zählwerk */
 .hero{background:var(--surface);border-radius:22px;padding:24px 18px 18px;box-shadow:inset 0 6px 0 var(--acc)}
-.when{font-size:.9rem;color:var(--muted);margin:0 0 10px}
+.when{font-size:.95rem;color:var(--muted);margin:0 0 10px}
 .counter{display:flex;align-items:flex-end;gap:3px;margin:0 0 16px}
 .counter i{font:600 1.85rem/1 var(--mono);font-style:normal;background-color:var(--wheel);color:var(--wheel-ink);width:1.45em;padding:.28em 0 .24em;text-align:center;border-radius:5px;
   background-image:linear-gradient(180deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(0,0,0,.35))}
@@ -67,13 +67,13 @@ h2{font:700 1.2rem/1.3 var(--round);margin:0 0 10px}
 .counter.sm i{font-size:1.15rem;width:1.5em}
 .regs{display:grid;gap:10px;margin-bottom:18px}
 .regs > div{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.regs small{font-size:.88rem;color:var(--muted);line-height:1.25}
+.regs small{font-size:.95rem;color:var(--muted);line-height:1.25}
 .say{font:700 1.75rem/1.15 var(--round);margin:0 0 4px;letter-spacing:-.01em}
 .big-label{color:var(--muted);margin:0}
 .gauge{margin:16px 0 4px;height:12px;background:var(--bg);border-radius:6px;position:relative;overflow:hidden}
-.gauge div{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:6px}
+.gauge div{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:6px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
 .gauge em{position:absolute;top:0;bottom:0;width:2px;background:var(--warn)}
-.gl{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+.gl{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted)}
 .cmp{margin-top:14px;display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-size:.9rem}
 .cmp i{height:10px;border-radius:5px;background:var(--acc)} .cmp i.p{background:var(--line)}
 .cmp b{font:600 .95rem var(--round);text-align:right}
@@ -93,7 +93,7 @@ h2{font:700 1.2rem/1.3 var(--round);margin:0 0 10px}
 .chart-wrap{overflow-x:auto}
 .chart-wrap svg{width:100%;min-width:520px;height:auto;display:block}
 .chart-wrap svg.fit{min-width:0}
-.legend{display:flex;gap:6px 16px;font-size:.85rem;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend{display:flex;gap:6px 16px;font-size:.92rem;color:var(--muted);margin-top:6px;flex-wrap:wrap}
 .legend span::before{content:"";display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;background:var(--acc)}
 .legend .f::before{background:repeating-linear-gradient(90deg,var(--cold) 0 5px,transparent 5px 9px)}
 .legend .r::before{background:repeating-linear-gradient(90deg,var(--warn) 0 3px,transparent 3px 6px)}
@@ -113,16 +113,16 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 button{font:inherit;font-weight:600;border:0;border-radius:14px;padding:11px 16px;cursor:pointer;background:var(--ink);color:var(--surface)}
 #btnAdd,button.add{display:block;width:100%;font:700 1.05rem var(--round);min-height:52px;background:var(--acc);color:var(--on-acc)}
 button.ghost{background:transparent;color:var(--muted);padding:8px 4px;min-height:44px;font-weight:500;border-radius:8px}
-button.ghost:hover{color:var(--warn)}
-.hint{font-size:.88rem;color:var(--muted);margin:10px 0 0}
-.err{color:var(--warn);font-size:.9rem;margin-top:8px;min-height:1.2em}
+@media (hover:hover){button.ghost:hover{color:var(--warn)}}
+.hint{font-size:.95rem;color:var(--muted);margin:10px 0 0}
+.err{color:var(--warn);font-size:.95rem;margin-top:8px;min-height:1.2em}
 
 table{width:100%;border-collapse:collapse;font-size:.95rem}
-th{text-align:left;font-weight:500;color:var(--muted);font-size:.85rem;padding:12px 4px 8px;border-bottom:1px solid var(--line)}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:.9rem;padding:12px 4px 8px;border-bottom:1px solid var(--line)}
 td{padding:10px 4px;border-bottom:1px solid var(--line)}
 tr:last-child td{border-bottom:0}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-table.multi{font-size:.88rem}
+table.multi{font-size:.92rem}
 .refill{color:var(--cold)}
 .list-wrap{max-height:420px;overflow-y:auto;background:var(--surface);border-radius:16px;padding:0 12px}
 .list-wrap > .hint{margin:0;padding:14px 4px}
@@ -138,11 +138,10 @@ details .row{margin-top:8px}
 
 /* Reiter unten wie bei iPhone-Apps */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,1fr);
-  background:var(--surface);background:color-mix(in srgb,var(--surface) 90%,transparent);
-  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);
+  background:var(--surface);border-top:1px solid var(--line);
   padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px;
-  background:transparent;color:var(--muted);font:600 .75rem var(--round);border-radius:10px}
+  background:transparent;color:var(--muted);font:600 .88rem var(--round);border-radius:10px}
 .tabs button svg{width:26px;height:26px}
 .tabs button[aria-selected="true"]{color:var(--acc)}
 
@@ -151,14 +150,47 @@ details .row{margin-top:8px}
 .yearnav div{display:flex;align-items:center;gap:6px}
 .yearnav b{font:700 1.05rem var(--round);min-width:3em;text-align:center;font-variant-numeric:tabular-nums}
 .yearnav button{background:var(--surface);color:var(--ink);border:1px solid var(--line);min-width:44px;min-height:44px;padding:0;border-radius:12px;font-size:1.2rem}
-.yearnav button:disabled{opacity:.35;cursor:default}
+.yearnav button:disabled{color:var(--muted);background:var(--bg);border-color:var(--bg);cursor:default}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
 .seg button{background:transparent;color:var(--muted);border:1px solid var(--line);font:600 .9rem var(--round);min-height:44px;padding:6px 8px;border-radius:999px}
 .seg button:last-child:nth-child(odd){grid-column:1/-1}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .backup .btns button{margin-top:4px}
 
-.version{margin:32px 0 0;text-align:center;font-size:.85rem;color:var(--muted)}
+.version{margin:32px 0 0;text-align:center;font-size:.9rem;color:var(--muted)}
+
+/* 2: Knöpfe reagieren sofort beim Antippen */
+button{transition:transform .08s ease-out,filter .08s ease-out,background-color .15s,color .15s;touch-action:manipulation}
+button:active:not(:disabled){transform:scale(.96);filter:brightness(.88)}
+.tabs button:active,button.ghost:active{background:var(--field)}
+
+/* 1: „Gespeichert ✓“ direkt auf dem Knopf */
+#btnAdd.ok,button.add.ok{background:var(--ink);color:var(--surface)}
+
+/* 3: Hinweis mit „Rückgängig“ über der Reiterleiste */
+.toast{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:20;max-width:616px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;border-radius:16px;
+  background:var(--ink);color:var(--surface);box-shadow:0 6px 24px rgba(0,0,0,.25);animation:toastIn .2s ease-out}
+.toast button{background:transparent;color:var(--surface);min-height:44px;padding:8px 14px;text-decoration:underline;text-underline-offset:3px}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* 4: Bereichswechsel kurz überblenden */
+.tab.show{animation:fadeIn .2s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* 6: „Bewegung reduzieren“ und „Kontrast erhöhen“ in den iPhone-Einstellungen beachten */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}
+  button:active:not(:disabled){transform:none}
+}
+@media (prefers-contrast: more){
+  :root{--muted:#2E383F;--line:#8A969E}
+  :root[data-theme="dark"]{--muted:#D0D8DD;--line:#6A7780}
+  .seg button,.yearnav button,button.secondary{border-width:2px}
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--muted:#D0D8DD;--line:#6A7780}
+}
 
 @media (max-width:720px){
   .grid{grid-template-columns:1fr}
@@ -167,7 +199,7 @@ details .row{margin-top:8px}
   main{padding-left:12px;padding-right:12px}
   .hero{padding:22px 16px 16px}
   .chart-wrap svg{min-width:460px}
-  table{font-size:.9rem}
+  table{font-size:.95rem}
   th,td{padding-left:3px;padding-right:3px}
 }
 @media (min-width:721px){
@@ -244,13 +276,14 @@ details .row{margin-top:8px}
   </section>
 
   <footer class="version" id="version"></footer>
+  <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastUndo">Rückgängig</button></div>
 </main>
 
 <script>
 // ---------- Version ----------
 // Bei jeder Änderung hier die Versionsnummer erhöhen und das Datum anpassen (JJJJ-MM-TT).
-const APP_VERSION = "1.6";
-const APP_DATE = "2026-12-16";
+const APP_VERSION = "1.7";
+const APP_DATE = "2026-12-24";
 document.getElementById("version").textContent =
   "Version " + APP_VERSION + " · Stand " + APP_DATE.split("-").reverse().join(".");
 
@@ -361,11 +394,20 @@ function analyze(){
 }
 
 // ---------- Anzeige ----------
+let lastGaugePct = null;   // letzter Stand des Tankbalkens, damit er zum neuen Wert gleiten kann
+function slideGauge(){
+  const bar = document.querySelector("#hero .gauge div");
+  if(!bar){ lastGaugePct = null; return; }
+  const pct = Number(bar.dataset.pct);
+  void bar.offsetWidth;            // Browser merkt sich erst die alte Breite …
+  bar.style.width = pct + "%";     // … und lässt den Balken dann zur neuen gleiten
+  lastGaugePct = pct;
+}
 function renderHero(a){
   const hero = $("hero"), s = state.settings;
   const gauge = level => {
     const pct = Math.max(0, Math.min(100, level / s.capacity * 100)), res = Math.min(100, s.reserve / s.capacity * 100);
-    return `<div class="gauge" role="img" aria-label="Tank zu ${Math.round(pct)} Prozent gefüllt"><div style="width:${pct}%"></div><em style="left:${res}%"></em></div>
+    return `<div class="gauge" role="img" aria-label="Tank zu ${Math.round(pct)} Prozent gefüllt"><div data-pct="${pct}" style="width:${lastGaugePct ?? pct}%"></div><em style="left:${res}%"></em></div>
       <div class="gl"><span>Reserve ${fmtL(s.reserve)}</span><span>Tank ${fmtL(s.capacity)}</span></div>`;
   };
   if(!a.profile){
@@ -492,7 +534,7 @@ function renderList(a){
 function render(){
   if(!loaded) return;
   const a = analyze();
-  renderHero(a); renderChart(a); renderProfile(a); renderList(a);
+  renderHero(a); slideGauge(); renderChart(a); renderProfile(a); renderList(a);
   $("inCap").value = state.settings.capacity;
   $("inRes").value = state.settings.reserve;
 }
@@ -504,8 +546,10 @@ function save(){
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(state));
     setStatus("Gespeichert auf diesem Gerät.");
+    return true;
   } catch(e) {
     setStatus("Speichern hat nicht geklappt. Ist der Speicher des Geräts voll?", true);
+    return false;
   }
 }
 function setStatus(msg, warn){ const el = $("status"); el.textContent = msg; el.className = "status" + (warn ? " warn" : ""); }
@@ -519,6 +563,28 @@ function normalize(d){
 }
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 
+// ---------- Rückmeldungen ----------
+// 1: Der Speichern-Knopf zeigt kurz „Gespeichert ✓“
+function flashSaved(btn){
+  if(!btn.dataset.label) btn.dataset.label = btn.textContent;
+  clearTimeout(btn._t);
+  btn.textContent = "Gespeichert ✓"; btn.classList.add("ok");
+  btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; btn.classList.remove("ok"); }, 1800);
+}
+// 3: Löschen geht sofort; ein paar Sekunden lang lässt es sich rückgängig machen
+let undoFn = null, undoTimer = null;
+function offerUndo(msg, fn){
+  undoFn = fn;
+  $("toastMsg").textContent = msg;
+  const t = $("toast"); t.hidden = true; void t.offsetWidth; t.hidden = false;   // Einblenden neu starten
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(hideUndo, 6000);
+}
+function hideUndo(){ $("toast").hidden = true; undoFn = null; clearTimeout(undoTimer); }
+$("toastUndo").addEventListener("click", () => { const fn = undoFn; hideUndo(); if(fn) fn(); });
+// Damit :active auf dem iPhone sofort greift
+document.addEventListener("touchstart", () => {}, {passive:true});
+
 // ---------- Eingaben ----------
 $("inDate").value = todayStr();
 $("btnAdd").addEventListener("click", () => {
@@ -530,14 +596,18 @@ $("btnAdd").addEventListener("click", () => {
   err.textContent = "";
   state.readings.push({ id: newId(), date, liters: Math.round(liters), created: Date.now() });
   $("inLiters").value = "";
-  save();
+  if(save()) flashSaved($("btnAdd"));
 });
 $("list").addEventListener("click", e => {
   const id = e.target.closest("[data-del]")?.dataset.del;
   if(!id) return;
-  if(!confirm("Diese Ablesung löschen?")) return;
+  const gone = state.readings.find(r => r.id === id);
+  if(!gone) return;
   state.readings = state.readings.filter(r => r.id !== id);
   save();
+  offerUndo(`Ablesung vom ${fmtDate(toTime(gone.date))} gelöscht.`, () => {
+    if(!state.readings.some(r => r.id === gone.id)){ state.readings.push(gone); save(); }
+  });
 });
 function settingChanged(){
   const cap = Number($("inCap").value), res = Number($("inRes").value);
@@ -865,8 +935,10 @@ function saveMeters(){
   try {
     localStorage.setItem(METER_KEY, JSON.stringify(meterState));
     setStatus("Gespeichert auf diesem Gerät.");
+    return true;
   } catch(e) {
     setStatus("Speichern hat nicht geklappt. Ist der Speicher des Geräts voll?", true);
+    return false;
   }
 }
 
@@ -918,14 +990,18 @@ for(const k of Object.keys(METERS)){
     meterState[k].readings.push(reading);
     M.regs.forEach(g => { $(k + "-" + g.key).value = ""; });
     meterYear[k] = Number(date.slice(0, 4));
-    saveMeters();
+    if(saveMeters()) flashSaved($(k + "-add"));
   });
   $(k + "-list").addEventListener("click", e => {
     const id = e.target.closest("[data-mdel]")?.dataset.mdel;
     if(!id) return;
-    if(!confirm("Diese Ablesung löschen?")) return;
+    const gone = meterState[k].readings.find(r => r.id === id);
+    if(!gone) return;
     meterState[k].readings = meterState[k].readings.filter(r => r.id !== id);
     saveMeters();
+    offerUndo(`${M.name}-Ablesung vom ${fmtDate(toTime(gone.date))} gelöscht.`, () => {
+      if(!meterState[k].readings.some(r => r.id === gone.id)){ meterState[k].readings.push(gone); saveMeters(); }
+    });
   });
   $(k + "-prev").addEventListener("click", () => { meterYear[k]--; renderMeter(k); });
   $(k + "-next").addEventListener("click", () => { meterYear[k]++; renderMeter(k); });
@@ -937,15 +1013,21 @@ for(const k of Object.keys(METERS)){
 
 // ---------- Reiter: Heizöl · Wasser · Strom ----------
 const TAB_KEY = "heizoel-reiter";
-function showTab(name){
+function showTab(name, fade){
+  if(document.body.dataset.tab === name){ if(fade) window.scrollTo(0, 0); return; }
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
-  document.querySelectorAll(".tab").forEach(t => { t.hidden = t.id !== "tab-" + name; });
+  document.querySelectorAll(".tab").forEach(t => {
+    t.hidden = t.id !== "tab-" + name;
+    t.classList.remove("show");
+    if(fade && !t.hidden){ void t.offsetWidth; t.classList.add("show"); }
+  });
+  if(fade) window.scrollTo(0, 0);
   document.body.dataset.tab = name;   // setzt die Farbe des Bereichs
   try { localStorage.setItem(TAB_KEY, name); } catch(e) {}
 }
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest("[data-tab]");
-  if(b) showTab(b.dataset.tab);
+  if(b) showTab(b.dataset.tab, true);
 });
 
 // ---------- Start: Daten vom Gerät laden ----------
