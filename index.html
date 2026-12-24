@@ -282,7 +282,7 @@ button:active:not(:disabled){transform:scale(.96);filter:brightness(.88)}
 <script>
 // ---------- Version ----------
 // Bei jeder Änderung hier die Versionsnummer erhöhen und das Datum anpassen (JJJJ-MM-TT).
-const APP_VERSION = "1.7";
+const APP_VERSION = "1.8";
 const APP_DATE = "2026-12-24";
 document.getElementById("version").textContent =
   "Version " + APP_VERSION + " · Stand " + APP_DATE.split("-").reverse().join(".");
@@ -428,10 +428,11 @@ function renderHero(a){
       : `<div class="order${daysToReserve < 30 ? " urgent" : ""}"><span>Nachbestellen bis etwa <b>${fmtDateLong(a.reserveT)}</b>, dann ist die Reserve von ${fmtL(s.reserve)} erreicht (in ca. ${daysToReserve} Tagen).</span></div>`;
   }
   const headline = a.emptyT ? `Reicht bis ca. ${fmtMonth(a.emptyT)}` : "Reicht mehr als 3 Jahre";
-  hero.innerHTML = `<p class="when">Zuletzt abgelesen am ${fmtDateLong(a.last.t)}</p>
-    ${counterHTML(a.last.liters, 4, 0, "Liter")}
+  // Oben steht die Prognose für heute; die letzte Ablesung nur noch als Zusatz
+  hero.innerHTML = `<p class="when">Heute geschätzt (Prognose)</p>
+    ${counterHTML(Math.max(0, Math.round(a.estNow)), 4, 0, "Liter")}
     <p class="say">${headline}</p>
-    <p class="big-label">${daysLeft !== null ? `Noch rund ${daysLeft.toLocaleString("de-DE")} Tage. ` : ""}Heute geschätzt ${fmtL(a.estNow)}.</p>
+    <p class="big-label">${daysLeft !== null ? `Noch rund ${daysLeft.toLocaleString("de-DE")} Tage. ` : ""}Zuletzt abgelesen am ${fmtDateLong(a.last.t)}: ${fmtL(a.last.liters)}.</p>
     ${gauge(a.estNow)}
     <div class="facts">
       <span>Verbrauch zurzeit <b>~${a.perDayNow.toLocaleString("de-DE",{maximumFractionDigits:1})} L/Tag</b></span>
