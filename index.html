@@ -79,6 +79,8 @@ h2{font:700 1.2rem/1.3 var(--round);margin:0 0 10px}
 .cmp b{font:600 .95rem var(--round);text-align:right}
 .facts{display:grid;gap:2px;margin-top:12px;color:var(--muted);font-size:.95rem}
 .facts b{color:var(--ink);font-weight:600}
+.eur{color:var(--ink);white-space:nowrap}
+.say-eur{font:700 1.25rem/1.2 var(--round);color:var(--acc);margin:0 0 4px}
 .order{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.95rem}
 .order::before{content:"";flex:none;width:22px;height:22px;margin-top:1px;background:var(--acc);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/contain no-repeat;
@@ -154,6 +156,7 @@ details .row{margin-top:8px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
 .seg button{background:transparent;color:var(--muted);border:1px solid var(--line);font:600 .9rem var(--round);min-height:44px;padding:6px 8px;border-radius:999px}
 .seg button:last-child:nth-child(odd){grid-column:1/-1}
+.seg.unitsw{margin-top:14px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .backup .btns button{margin-top:4px}
 
@@ -237,8 +240,9 @@ button:active:not(:disabled){transform:scale(.96);filter:brightness(.88)}
       <div class="row">
         <div><label for="inCap">Tankgröße (Liter)</label><input type="number" id="inCap" inputmode="numeric" min="100" step="100"></div>
         <div><label for="inRes">Reserve (Liter)</label><input type="number" id="inRes" inputmode="numeric" min="0" step="50"></div>
+        <div><label for="price-oil-liter">Preis pro Liter</label><input type="text" id="price-oil-liter" data-price="oil.liter" inputmode="decimal" autocomplete="off" placeholder="z. B. 1,05 €"></div>
       </div>
-      <p class="hint">Die Reserve ist der Stand, ab dem du spätestens bestellen willst.</p>
+      <p class="hint">Die Reserve ist der Stand, ab dem du spätestens bestellen willst. Mit dem Literpreis zeigt die App die Kosten in Euro.</p>
     </details>
   </section>
 
@@ -282,8 +286,8 @@ button:active:not(:disabled){transform:scale(.96);filter:brightness(.88)}
 <script>
 // ---------- Version ----------
 // Bei jeder Änderung hier die Versionsnummer erhöhen und das Datum anpassen (JJJJ-MM-TT).
-const APP_VERSION = "1.9";
-const APP_DATE = "2026-12-24";
+const APP_VERSION = "2.0";
+const APP_DATE = "2026-12-29";
 document.getElementById("version").textContent =
   "Version " + APP_VERSION + " · Stand " + APP_DATE.split("-").reverse().join(".");
 
@@ -427,6 +431,8 @@ function renderHero(a){
       ? `<div class="order urgent">Die Reserve von ${fmtL(s.reserve)} ist voraussichtlich erreicht. Zeit zum Bestellen.</div>`
       : `<div class="order${daysToReserve < 30 ? " urgent" : ""}"><span>Nachbestellen bis etwa <b>${fmtDateLong(a.reserveT)}</b>, dann ist die Reserve von ${fmtL(s.reserve)} erreicht (in ca. ${daysToReserve} Tagen).</span></div>`;
   }
+  const lp = prices.oil.liter;   // Literpreis; ohne Preis keine Euro-Angabe
+  const eur = liters => lp === null ? "" : ` <span class="eur">≈ ${fmtEUR(liters * lp)}</span>`;
   const headline = a.emptyT ? `Reicht bis ca. ${fmtMonth(a.emptyT)}` : "Reicht mehr als 3 Jahre";
   // Oben steht die Prognose für heute; die letzte Ablesung nur noch als Zusatz
   hero.innerHTML = `<p class="when">Heute geschätzt (Prognose)</p>
@@ -435,8 +441,8 @@ function renderHero(a){
     <p class="big-label">${daysLeft !== null ? `Noch rund ${daysLeft.toLocaleString("de-DE")} Tage. ` : ""}Zuletzt abgelesen am ${fmtDateLong(a.last.t)}: ${fmtL(a.last.liters)}.</p>
     ${gauge(a.estNow)}
     <div class="facts">
-      <span>Verbrauch zurzeit <b>~${a.perDayNow.toLocaleString("de-DE",{maximumFractionDigits:1})} L/Tag</b></span>
-      <span>Hochgerechnet <b>~${fmtL(a.perYear)}</b> pro Jahr</span>
+      <span>Verbrauch zurzeit <b>~${a.perDayNow.toLocaleString("de-DE",{maximumFractionDigits:1})} L/Tag</b>${eur(a.perDayNow)}</span>
+      <span>Hochgerechnet <b>~${fmtL(a.perYear)}</b> pro Jahr${eur(a.perYear)}</span>
     </div>
     ${order}
     <p class="hint">${a.learnedMonths >= 12
@@ -564,6 +570,64 @@ function normalize(d){
 }
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 
+// ---------- Preise (eigener Speicherplatz, alle Beträge in Euro) ----------
+const PRICE_KEY = "heizoel-preise-v1";
+const PRICE_DEFS = {
+  oil:   [{ key: "liter", label: "Preis pro Liter",       csv: "Heizöl pro Liter",             ex: "z. B. 1,05 €" }],
+  water: [{ key: "unit",  label: "Preis pro m³",          csv: "Wasser pro m³",                ex: "z. B. 4,50 €" },
+          { key: "base",  label: "Grundgebühr",           csv: "Wasser Grundgebühr pro Monat", ex: "z. B. 8,00 €" }],
+  power: [{ key: "ht",    label: "HT pro kWh",            csv: "Strom HT pro kWh",             ex: "z. B. 0,32 €" },
+          { key: "nt",    label: "NT pro kWh",            csv: "Strom NT pro kWh",             ex: "z. B. 0,26 €" },
+          { key: "feed",  label: "Vergütung pro kWh",     csv: "Einspeisevergütung pro kWh",   ex: "z. B. 0,08 €" },
+          { key: "base",  label: "Grundgebühr",           csv: "Strom Grundgebühr pro Monat",  ex: "z. B. 12,00 €" }]
+};
+let prices = { oil: { liter: null }, water: { unit: null, base: null }, power: { ht: null, nt: null, feed: null, base: null } };
+function normalizePrices(d){
+  const out = {};
+  for(const k of Object.keys(PRICE_DEFS)){
+    out[k] = {};
+    PRICE_DEFS[k].forEach(f => { const v = d && d[k] ? Number(d[k][f.key]) : NaN; out[k][f.key] = d && d[k] && d[k][f.key] !== null && Number.isFinite(v) && v >= 0 ? v : null; });
+  }
+  return out;
+}
+function parseEuro(txt){
+  let s = String(txt).trim().replace(/\s|€/g, "");
+  if(s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  return s === "" ? NaN : Number(s);
+}
+const fmtPriceInput = v => v === null ? "" : v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+function fmtEUR(v){
+  const d = Math.abs(v) < 100 ? 2 : 0;
+  return v.toLocaleString("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function savePrices(){
+  try {
+    localStorage.setItem(PRICE_KEY, JSON.stringify(prices));
+    setStatus("Gespeichert auf diesem Gerät.");
+  } catch(e) {
+    setStatus("Speichern hat nicht geklappt. Ist der Speicher des Geräts voll?", true);
+  }
+  render();
+  for(const k of Object.keys(METERS)) renderMeter(k);
+}
+function fillPriceInputs(){
+  document.querySelectorAll("[data-price]").forEach(inp => {
+    const [k, f] = inp.dataset.price.split(".");
+    inp.value = fmtPriceInput(prices[k][f]);
+  });
+}
+// Ein Preisfeld wurde geändert (gilt für alle Felder mit data-price)
+document.addEventListener("change", e => {
+  const inp = e.target.closest && e.target.closest("[data-price]");
+  if(!inp) return;
+  const [k, f] = inp.dataset.price.split(".");
+  const v = inp.value.trim() === "" ? null : parseEuro(inp.value);
+  if(v !== null && (!Number.isFinite(v) || v < 0)){ inp.value = fmtPriceInput(prices[k][f]); setStatus("Bitte den Preis als Zahl in Euro eintragen, z. B. 1,05.", true); return; }
+  prices[k][f] = v;
+  inp.value = fmtPriceInput(v);
+  savePrices();
+});
+
 // ---------- Rückmeldungen ----------
 // 1: Der Speichern-Knopf zeigt kurz „Gespeichert ✓“
 function flashSaved(btn){
@@ -633,6 +697,8 @@ function buildCsv(){
       .forEach(r => meterRows.push([METERS[k].name, r.date, ...METERS[k].regs.map(g => has(r[g.key]) ? String(r[g.key]).replace(".", ",") : "")].join(";")));
   }
   if(meterRows.length) rows.push("Zähler;Datum;Stand bzw. HT (1.8.1);NT (1.8.2);Einspeisung (2.8.0)", ...meterRows);
+  for(const k of Object.keys(PRICE_DEFS))
+    PRICE_DEFS[k].forEach(f => { if(prices[k][f.key] !== null) rows.push("Preis;" + f.csv + ";" + String(prices[k][f.key]).replace(".", ",")); });
   return "\uFEFF" + rows.join("\r\n");
 }
 $("btnExport").addEventListener("click", async () => {
@@ -667,7 +733,7 @@ $("fileImport").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = "";
   if(!f) return;
   const text = (await f.text()).replace(/^\uFEFF/, "");
-  let added = 0, skipped = 0, bad = 0, settings = { ...state.settings };
+  let added = 0, skipped = 0, bad = 0, pricesImported = 0, settings = { ...state.settings };
   const known = new Set(state.readings.map(r => r.date + "|" + r.liters));
   const meterKnown = {}, meterByName = {};
   for(const k of Object.keys(METERS)){
@@ -679,6 +745,15 @@ $("fileImport").addEventListener("change", async e => {
     const parts = line.split(/[;,\t]/);
     const key = parts[0].trim().toLowerCase();
     if(key === "datum" || key === "zähler") continue;
+    if(key === "preis"){                       // Zeile „Preis;Bezeichnung;Betrag“
+      const pp = line.split(";"), name = (pp[1] || "").trim().toLowerCase(), v = parseEuro(pp[2] ?? "");
+      let found = false;
+      for(const k of Object.keys(PRICE_DEFS)) PRICE_DEFS[k].forEach(f => {
+        if(f.csv.toLowerCase() === name && Number.isFinite(v) && v >= 0){ prices[k][f.key] = v; found = true; }
+      });
+      if(found) pricesImported++; else bad++;
+      continue;
+    }
     if(meterByName[key]){                       // Zeile „Wasser;Datum;Stand“ bzw. „Strom;Datum;HT;NT;Einspeisung“
       const k = meterByName[key];
       const mp = line.split(line.includes(";") ? ";" : /[,\t]/);
@@ -707,10 +782,12 @@ $("fileImport").addEventListener("change", async e => {
     added++;
   }
   if(settings.reserve < settings.capacity) state.settings = settings;
+  if(pricesImported){ try { localStorage.setItem(PRICE_KEY, JSON.stringify(prices)); } catch(e) {} fillPriceInputs(); }
   save();
   saveMeters();
   let msg = `${added} Ablesung${added === 1 ? "" : "en"} importiert.`;
   if(skipped) msg += ` ${skipped} waren schon vorhanden.`;
+  if(pricesImported) msg += ` ${pricesImported} Preis${pricesImported === 1 ? "" : "e"} übernommen.`;
   if(bad) msg += ` ${bad} Zeile${bad === 1 ? "" : "n"} nicht lesbar.`;
   $("expMsg").textContent = msg;
 });
@@ -724,20 +801,35 @@ $("fileImport").addEventListener("change", async e => {
 const METER_KEY = "heizoel-zaehler-v1";
 const METERS = {
   water: { name: "Wasser", unit: "m³", readDigits: 3, useDigits: 1,
-    regs:  [{ key: "value", label: "Zählerstand", short: "Stand", example: "z. B. 123,456" }],
-    views: [{ id: "value", label: "Verbrauch", verb: "verbraucht", regs: ["value"] }] },
+    regs:  [{ key: "value", label: "Zählerstand", short: "Stand", example: "z. B. 123,456", price: "unit" }],
+    views: [{ id: "value", label: "Verbrauch", verb: "verbraucht", regs: ["value"], base: true }] },
   power: { name: "Strom", unit: "kWh", readDigits: 1, useDigits: 0,
-    regs:  [{ key: "ht",   label: "HT (1.8.1)",           short: "HT",     example: "z. B. 12345" },
-            { key: "nt",   label: "NT (1.8.2)",           short: "NT",     example: "z. B. 4567" },
-            { key: "feed", label: "Einspeisung (2.8.0)",  short: "Einsp.", example: "z. B. 890" }],
-    views: [{ id: "buy",  label: "Gesamtbezug", verb: "bezogen", regs: ["ht", "nt"] },
-            { id: "feed", label: "Einspeisung", regs: ["feed"] },
+    regs:  [{ key: "ht",   label: "HT (1.8.1)",           short: "HT",     example: "z. B. 12345", price: "ht" },
+            { key: "nt",   label: "NT (1.8.2)",           short: "NT",     example: "z. B. 4567",  price: "nt" },
+            { key: "feed", label: "Einspeisung (2.8.0)",  short: "Einsp.", example: "z. B. 890",   price: "feed" }],
+    views: [{ id: "buy",  label: "Gesamtbezug", verb: "bezogen", regs: ["ht", "nt"], base: true },
+            { id: "feed", label: "Einspeisung", regs: ["feed"], credit: true },
             { id: "ht",   label: "HT (1.8.1)",  regs: ["ht"] },
             { id: "nt",   label: "NT (1.8.2)",  regs: ["nt"] }] }
 };
 let meterState = { water: { readings: [] }, power: { readings: [] } };
 const meterYear = { water: null, power: null };   // im Diagramm gewähltes Jahr
 const meterView = { water: "value", power: "buy" };   // im Diagramm gewählte Größe
+const meterEur = { water: false, power: false };      // Diagramm in Euro statt Menge?
+
+// Kosten je Monat für eine Ansicht: Menge × Preis je Zählwerk, bei Bezug plus anteilige Grundgebühr.
+// Gibt null zurück, solange ein nötiger Preis fehlt.
+function viewPriced(k, view){ return view.regs.every(rk => prices[k][METERS[k].regs.find(g => g.key === rk).price] !== null); }
+function costOf(k, view, month, regMonth){
+  if(!month || !viewPriced(k, view)) return null;
+  let c = 0;
+  for(const rk of view.regs){
+    const g = METERS[k].regs.find(x => x.key === rk), rm = regMonth[rk];
+    c += (rm ? rm.v : 0) * prices[k][g.price];
+  }
+  if(view.base && prices[k].base !== null) c += prices[k].base * month.days / month.dim;
+  return c;
+}
 
 function parseMeter(txt){
   let s = String(txt).trim().replace(/\s/g, "").replace(/(kwh|m³|m3)$/i, "");
@@ -787,6 +879,11 @@ function meterHTML(k){
     <button id="${k}-add" class="add">Ablesung speichern</button>
     <div class="err" id="${k}-err"></div>
     <p class="hint">Tipp: Am besten immer um den Monatsanfang ablesen. Nachkommastellen mit Komma eingeben.</p>
+    <details>
+      <summary>Preise</summary>
+      <div class="row">${PRICE_DEFS[k].map(f => `<div><label for="price-${k}-${f.key}">${f.label}</label><input type="text" id="price-${k}-${f.key}" data-price="${k}.${f.key}" inputmode="decimal" autocomplete="off" placeholder="${f.ex}"></div>`).join("")}</div>
+      <p class="hint">${k === "water" ? "Preis für Wasser und Abwasser zusammen, Grundgebühr pro Monat, alles in Euro inklusive Steuer." : "Preise in Euro inklusive Steuer, Grundgebühr pro Monat. Die Einspeisung wird als Vergütung gutgeschrieben."} Kosten werden mit den hier eingetragenen Preisen gerechnet, auch für frühere Jahre.</p>
+    </details>
   </section>
   <section class="panel" id="${k}-chartPanel" hidden>
     <div class="yearnav">
@@ -794,6 +891,7 @@ function meterHTML(k){
       <div><button id="${k}-prev" aria-label="Vorheriges Jahr">‹</button><b id="${k}-year"></b><button id="${k}-next" aria-label="Nächstes Jahr">›</button></div>
     </div>
     ${viewBtns}
+    <div class="seg unitsw" id="${k}-unitsw" role="group" aria-label="Einheit im Diagramm" hidden><button data-eur="0" aria-pressed="true">${M.unit}</button><button data-eur="1" aria-pressed="false">Euro</button></div>
     <div class="chart-wrap" id="${k}-chart"></div>
     <div class="legend" id="${k}-legend"></div>
     <p class="hint">Blasse Balken: Monat ist noch nicht vollständig durch Ablesungen abgedeckt.</p>
@@ -810,6 +908,8 @@ function renderMeter(k){
   const unit = " " + M.unit;
   const usage = {};
   M.views.forEach(v => { usage[v.id] = meterUsage(r, v.regs); });
+  const regUsage = {};
+  M.regs.forEach(g => { regUsage[g.key] = meterUsage(r, [g.key]); });
   const keys = [].concat(...M.views.map(v => Object.keys(usage[v.id]).map(Number)));
   const hero = $(k + "-hero"), panel = $(k + "-chartPanel");
 
@@ -838,16 +938,28 @@ function renderMeter(k){
     year = Math.min(maxY, Math.max(minY, year));
     meterYear[k] = year;
     const monthsOf = (id, y) => { const out = []; for(let m = 0; m < 12; m++) out.push(usage[id][y*12 + m] || null); return out; };
+    // Kosten je Monat (null = Preis fehlt oder Monat ohne Daten)
+    const costsOf = (v, y) => monthsOf(v.id, y).map((x, m) => x ? costOf(k, v, { ...x, dim: daysInMonth(y, m) },
+      Object.fromEntries(v.regs.map(rk => [rk, regUsage[rk][y*12 + m]]))) : null);
+    const sumC = arr => arr.reduce((s, c) => s + (c || 0), 0);
+    const eurTxt = (v, y, word) => viewPriced(k, v) ? ` <span class="eur">≈ ${fmtEUR(sumC(costsOf(v, y)))}${word ? " " + word : ""}</span>` : "";
     const sum = arr => arr.reduce((s, x) => s + (x ? x.v : 0), 0);
     const complete = (arr, y) => arr.every((x, m) => x && x.days >= daysInMonth(y, m));
 
     // Kopfbereich: erste Größe groß, die übrigen und das Vorjahr als Fakten
     const main = M.views[0], mainCur = monthsOf(main.id, year), mainPrev = monthsOf(main.id, year - 1);
+    const mainCost = costsOf(main, year);
     const facts = [];
     M.views.slice(1).forEach(v => {
       const cur = monthsOf(v.id, year);
-      if(cur.some(Boolean)) facts.push(`<span>${v.label} ${year} <b>${fmtNum(sum(cur), M.useDigits)}${unit}</b></span>`);
+      if(cur.some(Boolean)) facts.push(`<span>${v.label} ${year} <b>${fmtNum(sum(cur), M.useDigits)}${unit}</b>${eurTxt(v, year, v.credit ? "Vergütung" : "")}</span>`);
     });
+    // Strom: Kosten nach Abzug der Einspeisevergütung
+    const credit = M.views.find(v => v.credit);
+    if(credit && viewPriced(k, M.views[0]) && viewPriced(k, credit) && monthsOf(credit.id, year).some(Boolean))
+      facts.push(`<span>Nach Abzug der Vergütung <b>≈ ${fmtEUR(sumC(costsOf(M.views[0], year)) - sumC(costsOf(credit, year)))}</b></span>`);
+    if(mainPrev.some(Boolean) && viewPriced(k, main))
+      facts.push(`<span>Kosten ${year-1} <b>≈ ${fmtEUR(sumC(costsOf(main, year - 1)))}</b></span>`);
     // Vergleich mit dem Vorjahr als zwei Balken
     const now = sum(mainCur), before = sum(mainPrev), wide = Math.max(now, before) || 1;
     const cmp = mainPrev.some(Boolean)
@@ -857,7 +969,8 @@ function renderMeter(k){
       : "";
     hero.innerHTML = `${top}
       <p class="say">${fmtNum(now, M.useDigits)}${unit} ${main.verb} in ${year}</p>
-      <p class="big-label">${complete(mainCur, year) ? "Ganzes Jahr erfasst." : "Bisher erfasst."}</p>
+      ${viewPriced(k, main) ? `<p class="say-eur">≈ ${fmtEUR(sumC(mainCost))}${prices[k].base !== null ? " inkl. Grundgebühr" : ""}</p>` : ""}
+      <p class="big-label">${complete(mainCur, year) ? "Ganzes Jahr erfasst." : "Bisher erfasst."}${viewPriced(k, main) ? "" : " Trag unter „Preise“ deine Tarife ein, dann siehst du auch die Kosten."}</p>
       ${cmp}
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
       ${due}`;
@@ -869,7 +982,14 @@ function renderMeter(k){
     $(k + "-next").disabled = year >= maxY;
     const view = M.views.find(v => v.id === meterView[k]) || main;
     document.querySelectorAll(`#${k}-chartPanel [data-view]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view.id)));
-    const cur = monthsOf(view.id, year), prev = monthsOf(view.id, year - 1);
+    // Einheit-Umschalter nur zeigen, wenn für diese Ansicht Preise da sind
+    const canEur = viewPriced(k, view), inEur = canEur && meterEur[k];
+    $(k + "-unitsw").hidden = !canEur;
+    document.querySelectorAll(`#${k}-unitsw [data-eur]`).forEach(b => b.setAttribute("aria-pressed", String((b.dataset.eur === "1") === inEur)));
+    const asEur = (arr, y) => { const c = costsOf(view, y); return arr.map((x, m) => x ? { ...x, v: c[m] } : null); };
+    const cur = inEur ? asEur(monthsOf(view.id, year), year) : monthsOf(view.id, year);
+    const prev = inEur ? asEur(monthsOf(view.id, year - 1), year - 1) : monthsOf(view.id, year - 1);
+    const cu = inEur ? " €" : unit, dg = inEur ? 2 : M.useDigits + 1;
     const prevAny = prev.some(Boolean);
     if(!cur.some(Boolean) && !prevAny){
       $(k + "-chart").innerHTML = `<p class="hint">Für „${view.label}“ gibt es ${year} noch keine Werte.</p>`;
@@ -890,7 +1010,7 @@ function renderMeter(k){
         if(x){
           const full = x.days >= daysInMonth(year, m);
           out += `<rect x="${cx(m) - bw/2}" y="${y(x.v)}" width="${bw}" height="${y(0) - y(x.v)}" rx="3" fill="var(--acc)" opacity="${full ? 1 : 0.4}">
-              <title>${MONTHS[m]} ${year}: ${fmtNum(x.v, M.useDigits + 1)}${unit}${full ? "" : " (teilweise erfasst)"}</title></rect>
+              <title>${MONTHS[m]} ${year}: ${fmtNum(x.v, dg)}${cu}${full ? "" : " (teilweise erfasst)"}</title></rect>
             <text x="${cx(m)}" y="${y(x.v) - 5}" text-anchor="middle" font-size="9" fill="var(--ink)">${fmtNum(x.v, x.v < 10 ? 1 : 0)}</text>`;
         }
         out += `<text x="${cx(m)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="var(--muted)">${MONTHS[m]}</text>`;
@@ -901,11 +1021,11 @@ function renderMeter(k){
       prev.forEach((x, m) => {
         if(!x){ flush(); return; }
         seg.push(`${cx(m).toFixed(1)},${y(x.v).toFixed(1)}`);
-        out += `<circle cx="${cx(m)}" cy="${y(x.v)}" r="2.5" fill="var(--ink)"><title>${MONTHS[m]} ${year-1}: ${fmtNum(x.v, M.useDigits + 1)}${unit}</title></circle>`;
+        out += `<circle cx="${cx(m)}" cy="${y(x.v)}" r="2.5" fill="var(--ink)"><title>${MONTHS[m]} ${year-1}: ${fmtNum(x.v, dg)}${cu}</title></circle>`;
       });
       flush();
       $(k + "-chart").innerHTML = `<svg class="fit" viewBox="0 0 ${W} ${H}" role="img" aria-label="Balkendiagramm: ${M.name}, ${view.label} je Monat ${year}">${out}</svg>`;
-      $(k + "-legend").innerHTML = `<span class="b">${year} (${M.unit})</span>${prevAny ? `<span class="p">Vorjahr ${year-1}</span>` : ""}`;
+      $(k + "-legend").innerHTML = `<span class="b">${year} (${inEur ? "Euro" : M.unit})</span>${prevAny ? `<span class="p">Vorjahr ${year-1}</span>` : ""}`;
     }
   }
 
@@ -1008,7 +1128,9 @@ for(const k of Object.keys(METERS)){
   $(k + "-next").addEventListener("click", () => { meterYear[k]++; renderMeter(k); });
   $(k + "-chartPanel").addEventListener("click", e => {
     const b = e.target.closest("[data-view]");
-    if(b){ meterView[k] = b.dataset.view; renderMeter(k); }
+    if(b){ meterView[k] = b.dataset.view; renderMeter(k); return; }
+    const u = e.target.closest("[data-eur]");
+    if(u){ meterEur[k] = u.dataset.eur === "1"; renderMeter(k); }
   });
 }
 
@@ -1040,6 +1162,11 @@ try {
   const raw = localStorage.getItem(METER_KEY);
   if(raw) meterState = normalizeMeters(JSON.parse(raw));
 } catch(e) {}
+try {
+  const raw = localStorage.getItem(PRICE_KEY);
+  if(raw) prices = normalizePrices(JSON.parse(raw));
+} catch(e) {}
+fillPriceInputs();
 loaded = true;
 setStatus("Deine Daten liegen nur auf diesem Gerät. Exportiere sie ab und zu als Sicherung.");
 render();

@@ -32,13 +32,17 @@ Ich bin Programmier-Einsteiger und lerne gerade „Vibe Coding“.
    (Strom: `ht` = 1.8.1 HT, `nt` = 1.8.2 NT, `feed` = 2.8.0 Einspeisung; der
    Gesamtbezug wird als HT + NT berechnet. Ältere Strom-Ablesungen mit nur
    `value` werden beim Start als `ht` übernommen).
+   Preise liegen unter `heizoel-preise-v1` im Format
+   `{oil:{liter}, water:{unit, base}, power:{ht, nt, feed, base}}` (Euro; `null` =
+   nicht eingetragen; `base` = Grundgebühr pro Monat, `feed` = Einspeisevergütung).
    Die Schlüssel behalten trotz neuem App-Namen das Präfix `heizoel-`.
    Schlüssel und Format nie ändern, ohne vorher zu fragen. Falls doch nötig,
    alte Daten beim Start automatisch übernehmen (Migration), nie verwerfen.
 2. **Export/Import:** Das CSV-Format (`Datum;Liter`, plus Zeilen `Tankgröße;…`
    und `Reserve;…`, danach optional `Zähler;Datum;Stand` und Zeilen
    `Wasser;JJJJ-MM-TT;123,456` bzw. `Strom;JJJJ-MM-TT;HT;NT;Einspeisung`;
-   ältere Strom-Zeilen mit nur einem Wert gelten als HT) muss rückwärtskompatibel
+   ältere Strom-Zeilen mit nur einem Wert gelten als HT; dazu optional Zeilen
+   `Preis;Bezeichnung;Betrag`, z. B. `Preis;Heizöl pro Liter;1,05`) muss rückwärtskompatibel
    bleiben. Ältere Exporte müssen sich immer importieren lassen.
 3. **Updates:** Bei jeder Änderung an einer Datei die Versionsnummer in `sw.js`
    (`const CACHE = "heizoel-v…"`) um eins erhöhen. Kommen Dateien hinzu oder
